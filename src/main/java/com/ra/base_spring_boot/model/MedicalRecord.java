@@ -1,0 +1,37 @@
+package com.ra.base_spring_boot.model;
+
+import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+
+@Entity
+@Table(name = "medical_record")
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Builder
+public class MedicalRecord extends BaseObject {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "patient_id")
+    private Patient patient;
+
+    @Enumerated(EnumType.STRING)
+    private MedicalRecordStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "doctor_id")
+    private Doctor doctor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
+
+    private String text;
+
+    public void prePersist() {
+        this.status= MedicalRecordStatus.OPEN;
+    }
+}

@@ -1,0 +1,44 @@
+package com.ra.base_spring_boot.model;
+
+import com.ra.base_spring_boot.model.base.BaseObject;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "patients")
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Builder
+public class Patient extends BaseObject
+{
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(name = "patient_code", nullable = false, length = 50, unique = true)
+    private String patientCode;
+
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    private Boolean gender;
+
+    private String address;
+
+    @Column(length = 11)
+    private String phone;
+
+    @Column(name = "insurance_number", length = 12, unique = true)
+    private String insuranceNumber;
+
+    @Column(name = "emergency_contact", length = 11)
+    private String emergencyContact;
+}

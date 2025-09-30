@@ -70,10 +70,6 @@ public class AuthServiceImpl implements IAuthService
             throw new HttpBadRequest("your account is blocked");
         }
 
-
-
-
-
         return JwtResponse.builder()
                 .accessToken(jwtProvider.generateToken(userDetails.getUsername()))
                 .user(userDetails.getUser())

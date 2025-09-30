@@ -8,6 +8,7 @@ import lombok.*;
 import java.util.Set;
 
 @Entity
+@Table(name = "users")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -15,22 +16,18 @@ import java.util.Set;
 @Builder
 public class User extends BaseObject
 {
-    @Column(name = "full_name")
-    private String fullName;
-    @Column(name = "username")
+    @Column(name = "username", nullable = false, unique = true)
     private String username;
 
     @JsonIgnore
-    @Column(name = "passwordF")
+    @Column(nullable = false)
     private String password;
 
-    private Boolean status;
-
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "user_role",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "role_id")
-    )
-    private Set<Role> roles;
+//    @ManyToMany(fetch = FetchType.EAGER)
+//    @JoinTable(
+//            name = "user_role",
+//            joinColumns = @JoinColumn(name = "user_id"),
+//            inverseJoinColumns = @JoinColumn(name = "role_id")
+//    )
+//    private Set<Role> roles;
 }
