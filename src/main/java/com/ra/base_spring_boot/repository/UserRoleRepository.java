@@ -1,0 +1,31 @@
+package com.ra.base_spring_boot.repository;
+
+import com.ra.base_spring_boot.model.UserRole;
+import com.ra.base_spring_boot.model.UserRoleId;
+import com.ra.base_spring_boot.model.constants.Permission;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+
+public interface UserRoleRepository extends JpaRepository<UserRole, Long>
+{
+    boolean existsById(UserRoleId id);
+
+    @Query("""
+                    select ur.permission from UserRole ur
+                    where ur.user.id = :userId
+                    and ur.role.id = :roleId
+            """)
+    List<Permission> getPermissions(Long userId, Long roleId);
+
+    @Modifying
+    @Query("""
+                    delete from UserRole ur
+                    where ur.user.id = :userId
+                    and ur.role.id = :roleId
+                    and ur.permission = :permission
+            """)
+    void removePermission(Long userId, Long roleId, Permission permission);
+}

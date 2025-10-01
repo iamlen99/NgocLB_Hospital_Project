@@ -13,12 +13,12 @@ import com.ra.base_spring_boot.security.principle.MyUserDetails;
 import com.ra.base_spring_boot.services.IAuthService;
 import com.ra.base_spring_boot.services.IRoleService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,8 +28,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class AuthServiceImpl implements IAuthService
-{
+public class AuthServiceImpl implements IAuthService {
     private final IRoleService roleService;
     private final IUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -37,8 +36,20 @@ public class AuthServiceImpl implements IAuthService
     private final JwtProvider jwtProvider;
 
     @Override
-    public void register(FormRegister formRegister)
-    {
+    public User getCurrentUser() {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null; // chưa login
+        }
+
+        String username = authentication.getName();
+        return userRepository.findByUsername(username).orElse(null);
+    }
+
+    @Override
+    public void register(FormRegister formRegister) {
         Set<Role> roles = new HashSet<>();
         roles.add(roleService.findByRoleName(RoleName.ROLE_USER));
         User user = User.builder()
@@ -52,21 +63,16 @@ public class AuthServiceImpl implements IAuthService
     }
 
     @Override
-    public JwtResponse login(FormLogin formLogin)
-    {
+    public JwtResponse login(FormLogin formLogin) {
         Authentication authentication;
-        try
-        {
+        try {
             authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(formLogin.getUsername(), formLogin.getPassword()));
-        }
-        catch (AuthenticationException e)
-        {
+        } catch (AuthenticationException e) {
             throw new HttpBadRequest("Username or password is incorrect");
         }
 
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
-        if (!userDetails.getUser().getStatus())
-        {
+        if (!userDetails.getUser().getStatus()) {
             throw new HttpBadRequest("your account is blocked");
         }
 

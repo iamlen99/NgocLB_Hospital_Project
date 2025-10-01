@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.model.base;
 
+import com.ra.base_spring_boot.listener.AuditEntityListener;
 import com.ra.base_spring_boot.model.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @MappedSuperclass
 @Getter
 @Setter
+@EntityListeners(AuditEntityListener.class)
 public class BaseObject
 {
     @Id
@@ -30,11 +32,4 @@ public class BaseObject
 
     @Column(name = "updated_date")
     private LocalDateTime updatedDate;
-
-    @PrePersist
-    public void prePersist()
-    {
-        this.createdDate = LocalDateTime.now();
-        this.updatedDate = LocalDateTime.now();
-    }
 }

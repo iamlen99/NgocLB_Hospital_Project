@@ -27,5 +27,6 @@ public class UserRole
     private User user;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "permission", nullable = false, insertable = false, updatable = false)
     private Permission permission;
 }
