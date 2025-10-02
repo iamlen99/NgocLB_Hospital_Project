@@ -1,35 +1,50 @@
 package com.ra.base_spring_boot.model;
 
+import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "prescription_detail")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
-public class PrescriptionDetail
-{
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class PrescriptionDetail extends BaseObject {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "prescription_id")
-    private Prescription prescription;
+    @ManyToOne
+    @JoinColumn(name = "prescriptions_id")
+    private Prescriptions prescriptions;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "drug_id")
     private Drug drug;
 
-    @Column(length = 50)
+    @Column(name = "dosage",length = 50)
     private String dosage;
 
-    @Column(length = 50)
+    @Column(name = "frequency",length = 50)
     private String frequency;
 
-    @Column(length = 50)
+    @Column(name = "duration",length = 50)
     private String duration;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by_id")
+    private User createdBy;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by_id")
+    private User updatedBy;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
 }

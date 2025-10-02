@@ -1,37 +1,54 @@
 package com.ra.base_spring_boot.model;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
+import com.ra.base_spring_boot.model.constants.Status;
 import jakarta.persistence.*;
-import lombok.*;
+import jakarta.validation.constraints.Email;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "medical_record")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
 public class MedicalRecord extends BaseObject {
-    @ManyToOne(fetch = FetchType.LAZY)
+
+    @ManyToOne
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
+    @Column(name = "status",columnDefinition = "OPEN")
     @Enumerated(EnumType.STRING)
-    private MedicalRecordStatus status;
+    private Status status;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "doctor_id")
     private Doctor doctor;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "department_id")
     private Department department;
 
+    @Column(name = "text")
     private String text;
 
-    public void prePersist() {
-        this.status= MedicalRecordStatus.OPEN;
-    }
+    @ManyToOne
+    @JoinColumn(name = "created_by_id")
+    private User createdBy;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by_id")
+    private User updatedBy;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
 }

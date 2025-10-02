@@ -1,38 +1,38 @@
 package com.ra.base_spring_boot.model;
 
+import com.ra.base_spring_boot.model.base.BaseObject;
 import com.ra.base_spring_boot.model.constants.Action;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "audit_log")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
-public class AuditLog {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class AuditLog extends BaseObject {
 
-    @Column(name = "user_id")
-    private Long userId;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
+    @Column(name = "action",nullable = false)
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Action action;
 
-    @Column(name = "table_name", length = 100, nullable = false)
-    private String tableName;
+    @ManyToOne
+    @JoinColumn(name = "medical_record_id")
+    private MedicalRecord medicalRecord;
 
-    @Column(nullable = false)
-    private Long recordId;
+    @Column(name = "timestamp")
+    private LocalDateTime timestamp;
 
-    private LocalDateTime timeStamp;
-
-    @Column(name = "ip_address", length = 50, nullable = false)
+    @Column(name = "ip_address",nullable = false,length = 50)
     private String ipAddress;
 }

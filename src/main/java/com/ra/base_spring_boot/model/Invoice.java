@@ -1,38 +1,60 @@
 package com.ra.base_spring_boot.model;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.InvoiceStatus;
+import com.ra.base_spring_boot.model.constants.Status;
 import jakarta.persistence.*;
-import lombok.*;
+import jakarta.validation.constraints.Min;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "invoices")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
 public class Invoice extends BaseObject {
-    @ManyToOne(fetch = FetchType.LAZY)
+
+    @ManyToOne
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "visit_id")
+    @ManyToOne
+    @JoinColumn(name = "visit_encounter_id")
     private VisitEncounter visitEncounter;
 
-    @Column(name = "total_amount", columnDefinition = "DECIMAL(12,2) CHECK (total_amount >= 0)")
+    @Column(name = "total_amount")
+    @Min(value = 0)
     private BigDecimal totalAmount;
 
-    @Column(name = "insurance_covered", columnDefinition = "DECIMAL(12,2) CHECK (insurance_covered >= 0)")
-    private BigDecimal insuranceCovered;
+    @Column(name = "insurance_covered")
+    @Min(value = 0)
+    private BigDecimal InsuranceCovered;
 
-    @Column(name = "patient_payable", columnDefinition = "DECIMAL(12,2) CHECK (patient_payable >= 0)")
+    @Column(name = "patient_payable")
+    @Min(value = 0)
     private BigDecimal patientPayable;
 
+    @Column(name = "status",nullable = false)
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private InvoiceStatus status;
+    private Status status;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by_id")
+    private User createdBy;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by_id")
+    private User updatedBy;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
 }

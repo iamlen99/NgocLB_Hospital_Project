@@ -2,33 +2,51 @@ package com.ra.base_spring_boot.model;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-
 
 @Entity
 @Table(name = "visit_encounter")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
 public class VisitEncounter extends BaseObject {
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "record_id")
+
+    @ManyToOne
+    @JoinColumn(name = "medical_record_id")
     private MedicalRecord medicalRecord;
 
+    @Column(name = "visit_date")
     private LocalDateTime visitDate;
 
+    @Column(name = "symptoms")
     private String symptoms;
 
+    @Column(name = "diagnosis")
     private String diagnosis;
 
     @Column(name = "treatment_plan")
     private String treatmentPlan;
 
     @Column(name = "follow_up_date")
-    private LocalDate followUpDate;
+    private LocalDateTime followUpDate;
+
+    @ManyToOne
+    @JoinColumn(name = "created_by_id")
+    private User createdBy;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by_id")
+    private User updatedBy;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
 }

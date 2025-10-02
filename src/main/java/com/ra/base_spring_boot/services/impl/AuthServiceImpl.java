@@ -36,16 +36,17 @@ public class AuthServiceImpl implements IAuthService {
     private final JwtProvider jwtProvider;
 
     @Override
-    public User getCurrentUser() {
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return null; // chưa login
-        }
-
-        String username = authentication.getName();
-        return userRepository.findByUsername(username).orElse(null);
+    public void register(FormRegister formRegister)
+    {
+        Set<Role> roles = new HashSet<>();
+        roles.add(roleService.findByRoleName(RoleName.ROLE_USER));
+        User user = User.builder()
+                .username(formRegister.getUsername())
+                .password(passwordEncoder.encode(formRegister.getPassword()))
+                .status(true)
+                .roles(roles)
+                .build();
+        userRepository.save(user);
     }
 
     @Override

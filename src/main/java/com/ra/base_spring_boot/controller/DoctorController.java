@@ -1,0 +1,76 @@
+package com.ra.base_spring_boot.controller;
+
+import com.ra.base_spring_boot.dto.ResponseWrapper;
+import com.ra.base_spring_boot.model.Doctor;
+import com.ra.base_spring_boot.services.IDoctorService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/admin/staff")
+public class DoctorController {
+    @Autowired
+    private IDoctorService doctorService;
+
+    @GetMapping
+    public ResponseEntity<?> listAllDoctors(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int pageSize) {
+        Page<Doctor> doctorPage = doctorService.findAll(page, pageSize);
+        return ResponseEntity.ok().body(
+                ResponseWrapper.builder()
+                        .data(doctorPage.getContent())
+                        .code(200)
+                        .status(HttpStatus.OK)
+                        .build()
+        );
+    }
+
+    @PostMapping
+    public ResponseEntity<?> createDoctor(@Valid @RequestBody Doctor doctor) {
+        return ResponseEntity.ok().body(
+                ResponseWrapper.builder()
+                        .data(doctorService.create(doctor))
+                        .code(200)
+                        .status(HttpStatus.OK)
+                        .build()
+        );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getDoctorById(@PathVariable Long id) {
+        return ResponseEntity.ok().body(
+                ResponseWrapper.builder()
+                        .data(doctorService.findById(id))
+                        .code(200)
+                        .status(HttpStatus.OK)
+                        .build()
+        );
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateDoctor(@PathVariable Long id, @Valid @RequestBody Doctor doctor) {
+        doctor.setId(id);
+        return ResponseEntity.ok().body(
+                ResponseWrapper.builder()
+                        .data(doctorService.update(doctor))
+                        .code(200)
+                        .status(HttpStatus.OK)
+                        .build()
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteDoctor(@PathVariable Long id) {
+        doctorService.delete(id);
+        return ResponseEntity.ok().body(
+                ResponseWrapper.builder()
+                        .status(HttpStatus.OK)
+                        .code(200)
+                        .data("The doctor has been deleted")
+                        .build()
+        );
+    }
+}

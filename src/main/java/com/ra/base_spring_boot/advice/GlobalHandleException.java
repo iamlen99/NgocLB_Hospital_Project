@@ -116,8 +116,8 @@ public class GlobalHandleException
     }
 
     /**
-     * @param ex HttpForbiden
-     * @apiNote handle exception forbiden (403)
+     * @param ex HttpForbidden
+     * @apiNote handle exception forbidden (403)
      * */
     @ExceptionHandler(HttpForbidden.class)
     public ResponseEntity<?> handleHttpForbidden(HttpForbidden ex)

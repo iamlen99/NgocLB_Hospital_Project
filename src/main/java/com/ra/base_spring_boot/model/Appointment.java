@@ -1,37 +1,51 @@
 package com.ra.base_spring_boot.model;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.AppointmentStatus;
+import com.ra.base_spring_boot.model.constants.Status;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "appointments")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
 public class Appointment extends BaseObject {
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "doctor_id")
     private Doctor doctor;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "appointment_date")
     private LocalDateTime appointmentDate;
 
-    private AppointmentStatus status;
+    @Column(name = "status", columnDefinition = "PENDING")
+    @Enumerated(EnumType.STRING)
+    private Status status;
 
+    @Column(name = "note")
     private String note;
 
-    public void prePersist() {
-        this.status = AppointmentStatus.PENDING;
-    }
+    @ManyToOne
+    @JoinColumn(name = "created_by_id")
+    private User createdBy;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    @ManyToOne
+    @JoinColumn(name = "updated_by_id")
+    private User updatedBy;
+
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
 }

@@ -1,39 +1,41 @@
 package com.ra.base_spring_boot.model;
 
-import com.ra.base_spring_boot.model.constants.PaymentMethod;
+import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.constants.Method;
 import jakarta.persistence.*;
-import lombok.*;
+import jakarta.validation.constraints.Min;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "payments")
-@NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@NoArgsConstructor
+@Data
 @Builder
-public class Payment {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Payment extends BaseObject {
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "invoice_id")
     private Invoice invoice;
 
+    @Column(name = "method",nullable = false)
     @Enumerated(EnumType.STRING)
-    @JoinColumn(nullable = false)
-    private PaymentMethod method;
+    private Method method;
 
-    @Column(columnDefinition = "DECIMAL(12,2) CHECK (amount >= 0)")
+    @Column(name = "amount")
+    @Min(0)
     private BigDecimal amount;
 
     @Column(name = "paid_date")
     private LocalDateTime paidDate;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
 }
