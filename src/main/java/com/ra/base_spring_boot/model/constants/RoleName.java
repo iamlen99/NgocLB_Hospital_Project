@@ -3,6 +3,8 @@ package com.ra.base_spring_boot.model.constants;
 public enum RoleName
 {
     ROLE_ADMIN,
-    ROLE_MODERATOR,
-    ROLE_USER
+    ROLE_MANAGER,
+    ROLE_DOCTOR,
+    ROLE_NURSE,
+    ROLE_PATIENT
 }

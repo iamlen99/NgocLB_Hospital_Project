@@ -42,7 +42,6 @@ public class AuthServiceImpl implements IAuthService
         Set<Role> roles = new HashSet<>();
         roles.add(roleService.findByRoleName(RoleName.ROLE_USER));
         User user = User.builder()
-                .fullName(formRegister.getFullName())
                 .username(formRegister.getUsername())
                 .password(passwordEncoder.encode(formRegister.getPassword()))
                 .status(true)
