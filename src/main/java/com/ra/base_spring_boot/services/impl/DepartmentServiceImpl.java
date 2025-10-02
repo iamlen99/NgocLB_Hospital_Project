@@ -25,7 +25,7 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     public Page<Department> getAllDepartments(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
         return departmentRepository.findAll(pageable);
     }
 
