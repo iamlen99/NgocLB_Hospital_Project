@@ -10,12 +10,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/public/faqs")
+@RequestMapping("/api/public")
 public class FrequentlyAskedQuestionsController {
     @Autowired
     private IFrequentlyAskedQuestionsService frequentlyAskedQuestionsService;
 
-    @PostMapping
+    @PostMapping("/contact")
     public ResponseEntity<?> postQuestion(@Valid @RequestBody FrequentlyAskedQuestions frequentlyAskedQuestions) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
@@ -26,7 +26,7 @@ public class FrequentlyAskedQuestionsController {
         );
     }
 
-    @GetMapping
+    @GetMapping("/faqs")
     public ResponseEntity<?> getFrequentlyAskedQuestions(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()

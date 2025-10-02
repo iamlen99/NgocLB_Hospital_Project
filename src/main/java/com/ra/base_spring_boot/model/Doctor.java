@@ -3,13 +3,11 @@ package com.ra.base_spring_boot.model;
 import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
+@EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "doctors")
 @AllArgsConstructor
