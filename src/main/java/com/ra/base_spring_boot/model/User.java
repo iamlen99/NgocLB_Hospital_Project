@@ -23,6 +23,8 @@ public class User extends BaseObject
     @Column(nullable = false)
     private String password;
 
+    private Boolean status;
+
 //    @ManyToMany(fetch = FetchType.EAGER)
 //    @JoinTable(
 //            name = "user_role",
