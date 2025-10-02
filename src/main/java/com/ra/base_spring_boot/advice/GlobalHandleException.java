@@ -88,7 +88,7 @@ public class GlobalHandleException
      * @apiNote handle exception bad request (400)
      * */
     @ExceptionHandler(HttpBadRequest.class)
-    public ResponseEntity<?> handleHttpBadReqeust(HttpBadRequest ex)
+    public ResponseEntity<?> handleHttpBadRequest(HttpBadRequest ex)
     {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
                 ResponseWrapper.builder()
@@ -116,11 +116,11 @@ public class GlobalHandleException
     }
 
     /**
-     * @param ex HttpForbiden
-     * @apiNote handle exception forbiden (403)
+     * @param ex HttpForbidden
+     * @apiNote handle exception forbidden (403)
      * */
-    @ExceptionHandler(HttpForbiden.class)
-    public ResponseEntity<?> handleHttpForbiden(HttpForbiden ex)
+    @ExceptionHandler(HttpForbidden.class)
+    public ResponseEntity<?> handleHttpForbidden(HttpForbidden ex)
     {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
                 ResponseWrapper.builder()
