@@ -6,32 +6,31 @@ import com.ra.base_spring_boot.dto.resp.JwtResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.Role;
 import com.ra.base_spring_boot.model.User;
+import com.ra.base_spring_boot.model.constants.Permission;
 import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.repository.IUserRepository;
 import com.ra.base_spring_boot.security.jwt.JwtProvider;
 import com.ra.base_spring_boot.security.principle.MyUserDetails;
 import com.ra.base_spring_boot.services.IAuthService;
 import com.ra.base_spring_boot.services.IRoleService;
+import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.HashSet;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class AuthServiceImpl implements IAuthService
-{
+public class AuthServiceImpl implements IAuthService {
     private final IRoleService roleService;
     private final IUserRepository userRepository;
+    private final UserRoleService userRoleService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
@@ -51,34 +50,36 @@ public class AuthServiceImpl implements IAuthService
     }
 
     @Override
-    public JwtResponse login(FormLogin formLogin)
-    {
+    public void register(FormRegister formRegister) {
+        Role role = roleService.findByRoleName(RoleName.ROLE_PATIENT);
+        User user = User.builder()
+                .username(formRegister.getUsername())
+                .password(passwordEncoder.encode(formRegister.getPassword()))
+                .status(true)
+                .build();
+        userRepository.save(user);
+        userRoleService.assignRoleWithPermission(user.getId(), role.getId(), Permission.VIEW_MEDICAL_RECORD);
+    }
+
+    @Override
+    public JwtResponse login(FormLogin formLogin) {
         Authentication authentication;
-        try
-        {
-            authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(formLogin.getUsername(), formLogin.getPassword()));
-        }
-        catch (AuthenticationException e)
-        {
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(formLogin.getUsername(), formLogin.getPassword()));
+        } catch (AuthenticationException e) {
             throw new HttpBadRequest("Username or password is incorrect");
         }
 
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
-        if (!userDetails.getUser().getStatus())
-        {
+        if (!userDetails.getUser().getStatus()) {
             throw new HttpBadRequest("your account is blocked");
         }
-
-
-
-
 
         return JwtResponse.builder()
                 .accessToken(jwtProvider.generateToken(userDetails.getUsername()))
                 .user(userDetails.getUser())
-                .roles(userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet()))
+//                .roles(userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet()))
                 .build();
     }
-
-
 }
