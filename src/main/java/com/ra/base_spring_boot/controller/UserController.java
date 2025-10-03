@@ -2,33 +2,52 @@ package com.ra.base_spring_boot.controller;
 
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
-import com.ra.base_spring_boot.model.User;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.dto.req.UserRequest;
+import com.ra.base_spring_boot.services.UserService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+
 @RestController
 @RequestMapping("/api/admin/users")
+@RequiredArgsConstructor
 public class UserController {
-    @Autowired
-    private IUserService userService;
+    private final UserService userService;
 
-    @PostMapping()
-    public ResponseEntity<?> createUser(@Valid @RequestBody User user) {
+    @PostMapping
+    public ResponseEntity<?> handleCreateUser(@Valid @RequestBody UserRequest userRequest)
+    {
+        userService.addUser(userRequest);
+        return ResponseEntity.created(URI.create("api/admin/users")).body(
+                ResponseWrapper.builder()
+                        .status(HttpStatus.CREATED)
+                        .code(201)
+                        .data("Created new user successfully")
+                        .build()
+        );
+    }
+
+    @GetMapping
+    public ResponseEntity<?> handleGetAllUsers(
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "size", defaultValue = "5") int size)
+    {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data(userService.create(user))
+                        .data(userService.getAllUsers(page, size))
                         .build()
         );
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUser(@PathVariable Long id) {
+    public ResponseEntity<?> handleGetUserById(@PathVariable Long id)
+    {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
@@ -39,37 +58,45 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateUser(@Valid @RequestBody User user, @PathVariable Long id) {
+    public ResponseEntity<?> handleUpdateUser(
+            @Valid @RequestBody UserRequest userRequest,
+            @PathVariable Long id)
+    {
+        userService.updateUser(id, userRequest);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data(userService.update(user, id))
+                        .data("Updated user successfully")
                         .build()
         );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
-        userService.delete(id);
+    public ResponseEntity<?> handleDeleteUser(@PathVariable Long id)
+    {
+        userService.deleteUser(id);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data("User has been deleted")
+                        .data("Deleted user successfully")
                         .build()
         );
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> setUserStatus(@PathVariable Long id, @RequestBody Boolean status) {
+    public ResponseEntity<?> handleChangeStatusUser(
+            @PathVariable Long id,
+            @RequestParam Boolean status)
+    {
+        userService.changeStatus(id, status);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data(userService.updateStatus(id, status))
+                        .data("Change user's status successfully")
                         .build()
         );
     }
-
 }

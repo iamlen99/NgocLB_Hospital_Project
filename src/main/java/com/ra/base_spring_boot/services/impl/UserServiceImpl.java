@@ -1,74 +1,72 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.req.UserRequest;
+import com.ra.base_spring_boot.exception.HttpConflict;
+import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.repository.IUserRepository;
-import com.ra.base_spring_boot.security.principle.MyUserDetails;
-import com.ra.base_spring_boot.services.IUserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ra.base_spring_boot.services.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Service
-public class UserServiceImpl implements IUserService {
-    @Autowired
-    private IUserRepository userRepository;
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+    private final IUserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
+    @Override
     public User findById(Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("Can't find User with id: " + id));
+        return userRepository.findById(id)
+                .orElseThrow(() -> new HttpNotFound("User not found"));
     }
 
-    public void findByUsername(String username) {
-        userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("Can't find User with username: " + username));
+    @Override
+    public Page<User> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
+        return userRepository.findAll(pageable);
     }
 
-    public User create(User user) {
-        findByUsername(user.getUsername());
-        user.setCreatedBy(findById(user.getCreatedBy().getId()));
-        user.setCreatedDate(LocalDateTime.now());
-        return userRepository.save(user);
-    }
-
-    public Page<User> findAll(int page, int size) {
-        return userRepository.findAll(PageRequest.of(page, size));
-    }
-
-    public User update(User user, Long id) {
-        User userUpdate = findById(id);
-        userUpdate.setRoles(user.getRoles());
-        userUpdate.setPassword(passwordEncoder.encode(user.getPassword()));
-        userUpdate.setUpdatedBy(findById(user.getUpdatedBy().getId()));
-        userUpdate.setUpdatedDate(LocalDateTime.now());
-        return userRepository.save(user);
-    }
-
-    public void delete(Long id) {
-        if (userRepository.findById(id).isPresent()) {
-            userRepository.deleteById(id);
+    @Override
+    public void addUser(UserRequest userRequest) {
+        if (userRepository.findByUsername(userRequest.getUsername()).isPresent()) {
+            throw new HttpConflict("Username already exists");
         }
+
+        User user = User.builder()
+                .username(userRequest.getUsername())
+                .password(passwordEncoder.encode(userRequest.getPassword()))
+                .status(true)
+                .build();
+        userRepository.save(user);
     }
 
-    public MyUserDetails getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
-            return null;
+    @Override
+    public void updateUser(Long id, UserRequest userRequest) {
+        User existingUser = findById(id);
+        if (!existingUser.getUsername().equals(userRequest.getUsername())
+                && userRepository.existsByUsername(userRequest.getUsername())) {
+            throw new HttpConflict("Username already exists");
         }
-        return (MyUserDetails) authentication.getPrincipal();
+        existingUser.setUsername(userRequest.getUsername());
+        existingUser.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        userRepository.save(existingUser);
     }
 
-    public User updateStatus(Long id, Boolean status) {
-        User user = findById(id);
-        user.setStatus(status);
-        return userRepository.save(user);
+    @Override
+    public void deleteUser(Long id) {
+        User existingUser = findById(id);
+        userRepository.delete(existingUser);
     }
 
+    @Override
+    public void changeStatus(Long id, Boolean status) {
+        User existingUser = findById(id);
+        existingUser.setStatus(status);
+        userRepository.save(existingUser);
+    }
 }

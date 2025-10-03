@@ -36,17 +36,15 @@ public class AuthServiceImpl implements IAuthService {
     private final JwtProvider jwtProvider;
 
     @Override
-    public void register(FormRegister formRegister)
-    {
-        Set<Role> roles = new HashSet<>();
-        roles.add(roleService.findByRoleName(RoleName.ROLE_USER));
-        User user = User.builder()
-                .username(formRegister.getUsername())
-                .password(passwordEncoder.encode(formRegister.getPassword()))
-                .status(true)
-                .roles(roles)
-                .build();
-        userRepository.save(user);
+    public User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null; // chưa login
+        }
+
+        String username = authentication.getName();
+        return userRepository.findByUsername(username).orElse(null);
     }
 
     @Override
@@ -73,7 +71,7 @@ public class AuthServiceImpl implements IAuthService {
 
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
         if (!userDetails.getUser().getStatus()) {
-            throw new HttpBadRequest("your account is blocked");
+            throw new HttpBadRequest("Your account is blocked");
         }
 
         return JwtResponse.builder()

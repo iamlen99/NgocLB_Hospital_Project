@@ -5,5 +5,4 @@ public enum TransitionType {
     EXPORT,
     RETURN,
     ADJUSTMENT
-
 }
