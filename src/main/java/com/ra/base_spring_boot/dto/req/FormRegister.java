@@ -13,8 +13,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class FormRegister
 {
-//    @NotBlank(message = "Không được để trống")
-//    private String fullName;
     @NotBlank(message = "Username can not be null")
     private String username;
     @NotBlank(message = "Password can not be null")

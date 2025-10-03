@@ -2,64 +2,40 @@ package com.ra.base_spring_boot.model;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import lombok.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
-@Table(name = "drug")
-@AllArgsConstructor
+@Table(name = "drugs")
 @NoArgsConstructor
-@Data
+@AllArgsConstructor
+@Getter
+@Setter
 @Builder
-public class Drug extends BaseObject {
-    @Column(name = "drug_code", nullable = false, length = 50)
-    @NotBlank(message = "Can't Blank Drug Code")
+public class Drug extends BaseObject
+{
+    @Column(name = "drug_code", nullable = false, length = 50, unique = true)
     private String drugCode;
 
-    @Column(name = "name",nullable = false,length = 200)
-    @NotBlank(message = "Can't blank Drug name")
+    @Column(length = 200, nullable = false)
     private String name;
 
-    @Column(name = "type",length = 50)
+    @Column(length = 50)
     private String type;
 
-    @Column(name = "unit",length = 50)
+    @Column(length = 50)
     private String unit;
 
-    @Column(name = "stock_quantity")
-    @Min(0)
-    private Integer stockQuantity;
+    @Column(name = "stock_quantity", columnDefinition = "INT CHECK (stock_quantity >= 0)")
+    private int stockQuantity;
 
-    @Column(name = "price")
-    @Min(0)
+    @Column(columnDefinition = "DECIMAL(12,2) DOUBLE CHECK (price > 0)")
     private BigDecimal price;
 
-    @Column(name = "manufacturer",length = 200)
+    @Column(length = 200)
     private String manufacturer;
 
     @Column(name = "expiry_date")
-    @FutureOrPresent(message = "Start date cannot be before today")
-    private LocalDateTime expiryDate;
-
-    @ManyToOne
-    @JoinColumn(name = "created_by_id")
-    private User createdBy;
-
-    @Column(name = "created_date")
-    private LocalDateTime createdDate;
-
-    @ManyToOne
-    @JoinColumn(name = "updated_by_id")
-    private User updatedBy;
-
-    @Column(name = "updated_date")
-    private LocalDateTime updatedDate;
+    private LocalDate expiryDate;
 }

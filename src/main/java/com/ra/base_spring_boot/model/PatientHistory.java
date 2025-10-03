@@ -2,25 +2,23 @@ package com.ra.base_spring_boot.model;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "patient_history")
-@AllArgsConstructor
 @NoArgsConstructor
-@Data
+@AllArgsConstructor
+@Getter
+@Setter
 @Builder
-public class PatientHistory extends BaseObject {
-    @ManyToOne
-    @JoinColumn(name = "patient_id")
+public class PatientHistory extends BaseObject
+{
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
-    @Column(name = "allergy")
     private String allergy;
 
     @Column(name = "chronic_disease")
@@ -31,18 +29,4 @@ public class PatientHistory extends BaseObject {
 
     @Column(name = "family_history")
     private String familyHistory;
-
-    @ManyToOne
-    @JoinColumn(name = "created_by_id")
-    private User createdBy;
-
-    @Column(name = "created_date")
-    private LocalDateTime createdDate;
-
-    @ManyToOne
-    @JoinColumn(name = "updated_by_id")
-    private User updatedBy;
-
-    @Column(name = "updated_date")
-    private LocalDateTime updatedDate;
 }

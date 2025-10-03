@@ -1,28 +1,32 @@
 package com.ra.base_spring_boot.model;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
 import com.ra.base_spring_boot.model.constants.Permission;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "user_role")
-@AllArgsConstructor
 @NoArgsConstructor
-@Data
+@AllArgsConstructor
+@Getter
+@Setter
 @Builder
-public class UserRole extends BaseObject {
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User user;
+public class UserRole
+{
+    @EmbeddedId
+    private UserRoleId id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("roleId")
     @JoinColumn(name = "role_id")
     private Role role;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("userId")
+    @JoinColumn(name = "user_id")
+    private User user;
+
     @Enumerated(EnumType.STRING)
+    @Column(name = "permission", nullable = false, insertable = false, updatable = false)
     private Permission permission;
 }
