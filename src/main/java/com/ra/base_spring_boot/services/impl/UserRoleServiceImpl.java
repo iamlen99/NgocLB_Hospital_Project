@@ -55,4 +55,8 @@ public class UserRoleServiceImpl implements UserRoleService {
     public void revokePermission(Long userId, Long roleId, Permission permission) {
         userRoleRepository.removePermission(userId, roleId, permission);
     }
+
+    public UserRole findByUserAndRole(Long userId, Long roleId) {
+        return userRoleRepository.findByUser_IdAndRole_Id(userId,roleId).orElseThrow(()-> new HttpNotFound("User role not found"));
+    }
 }

@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UserRoleRepository extends JpaRepository<UserRole, Long>
 {
@@ -28,4 +29,8 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long>
                     and ur.permission = :permission
             """)
     void removePermission(Long userId, Long roleId, Permission permission);
+
+    Optional<UserRole> findByUser_Id(Long id);
+
+    Optional<UserRole> findByUser_IdAndRole_Id(Long userId, Long roleId);
 }
