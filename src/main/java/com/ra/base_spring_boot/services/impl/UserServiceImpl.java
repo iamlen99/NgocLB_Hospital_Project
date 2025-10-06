@@ -1,19 +1,25 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.req.UserRequest;
+import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.User;
+import com.ra.base_spring_boot.model.UserRole;
+import com.ra.base_spring_boot.repository.IRoleRepository;
 import com.ra.base_spring_boot.repository.IUserRepository;
+import com.ra.base_spring_boot.repository.UserRoleRepository;
 import com.ra.base_spring_boot.security.principle.MyUserDetails;
 import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.UserRoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements IUserService {
@@ -23,32 +29,70 @@ public class UserServiceImpl implements IUserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UserRoleService userRoleService;
+
+    @Autowired
+    private UserRoleRepository userRoleRepository;
+
+    @Autowired
+    private IRoleRepository roleRepository;
+
+
     public User findById(Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("Can't find User with id: " + id));
+        return userRepository.findById(id).orElseThrow(() -> new HttpNotFound("Can't find User with id: " + id));
     }
 
-    public void findByUsername(String username) {
-        userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("Can't find User with username: " + username));
+    public String findByUsername(String username) {
+        userRepository.findByUsername(username).orElseThrow(() -> new HttpNotFound("Can't find User with username: " + username));
+        return username;
     }
 
-    public User create(User user) {
-        findByUsername(user.getUsername());
-        user.setCreatedBy(findById(user.getCreatedBy().getId()));
-        user.setCreatedDate(LocalDateTime.now());
-        return userRepository.save(user);
+    public User create(UserRequest userRequest, Long roleId) {
+        User newUser = new User();
+        newUser.setUsername(findByUsername(userRequest.getUsername()));
+        newUser.setStatus(false);
+        newUser.setCreatedDate(LocalDateTime.now());
+        User userSaved = userRepository.save(newUser);
+        if (roleId != null) {
+            UserRole newUserRole = new UserRole();
+            newUserRole.setUser(userSaved);
+            newUserRole.setRole(roleRepository.findById(roleId).orElseThrow(() -> new HttpNotFound("Role not found")));
+            userRoleRepository.save(newUserRole);
+        }
+        return userSaved;
     }
 
-    public Page<User> findAll(int page, int size) {
-        return userRepository.findAll(PageRequest.of(page, size));
+    public Page<UserRequest> findAll(int page, int size) {
+        return userRepository.findAll(PageRequest.of(page, size))
+                .map(u -> new UserRequest(
+                        u.getUsername(),
+                        u.getPassword(),
+                        u.getStatus()
+                ))
+                ;
     }
 
-    public User update(User user, Long id) {
+    public User update(UserRequest userRequest, Long id, Long roleId) {
+        User userLogin = getAuthenticatedUser().getUser();
         User userUpdate = findById(id);
-        userUpdate.setRoles(user.getRoles());
-        userUpdate.setPassword(passwordEncoder.encode(user.getPassword()));
-        userUpdate.setUpdatedBy(findById(user.getUpdatedBy().getId()));
+        userUpdate.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        userUpdate.setUpdatedBy(findById(userLogin.getUpdatedBy().getId()));
         userUpdate.setUpdatedDate(LocalDateTime.now());
-        return userRepository.save(user);
+        userUpdate.setStatus(userRequest.getStatus());
+        User userSaved = userRepository.save(userUpdate);
+        if (roleId != null) {
+            UserRole userRole = userRoleService.findByUserAndRole(userSaved.getId(), roleId);
+            if (userRole == null) {
+                UserRole newUserRole = new UserRole();
+                newUserRole.setUser(userSaved);
+                newUserRole.setRole(roleRepository.findById(roleId).orElseThrow(() -> new HttpNotFound("Role not found")));
+                userRoleRepository.save(newUserRole);
+            } else {
+                userRoleRepository.save(userRole);
+            }
+        }
+        return userSaved;
     }
 
     public void delete(Long id) {
@@ -71,4 +115,7 @@ public class UserServiceImpl implements IUserService {
         return userRepository.save(user);
     }
 
+    public List<User> findAllByIds(List<Long> ids) {
+        return userRepository.findAllById(ids);
+    }
 }

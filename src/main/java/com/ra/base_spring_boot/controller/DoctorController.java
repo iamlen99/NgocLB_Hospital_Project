@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
+import com.ra.base_spring_boot.dto.req.DoctorRequest;
 import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.services.IDoctorService;
 import jakarta.validation.Valid;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+
 @RestController
 @RequestMapping("/api/admin/staff")
 public class DoctorController {
@@ -18,7 +21,7 @@ public class DoctorController {
 
     @GetMapping
     public ResponseEntity<?> listAllDoctors(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int pageSize) {
-        Page<Doctor> doctorPage = doctorService.findAll(page, pageSize);
+        Page<DoctorRequest> doctorPage = doctorService.findAll(page, pageSize);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .data(doctorPage.getContent())
@@ -29,12 +32,12 @@ public class DoctorController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createDoctor(@Valid @RequestBody Doctor doctor) {
-        return ResponseEntity.ok().body(
+    public ResponseEntity<?> createDoctor(@Valid @RequestBody DoctorRequest doctorRequest, @RequestParam(required = false) Long roleId) {
+        return ResponseEntity.created(URI.create("/api/admin/staff")).body(
                 ResponseWrapper.builder()
-                        .data(doctorService.create(doctor))
-                        .code(200)
-                        .status(HttpStatus.OK)
+                        .data(doctorService.create(doctorRequest, roleId))
+                        .code(201)
+                        .status(HttpStatus.CREATED)
                         .build()
         );
     }
@@ -51,11 +54,11 @@ public class DoctorController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateDoctor(@PathVariable Long id, @Valid @RequestBody Doctor doctor) {
-        doctor.setId(id);
+    public ResponseEntity<?> updateDoctor(@PathVariable Long id, @Valid @RequestBody DoctorRequest doctorRequest, @RequestParam(required = false) Long roleId) {
+        doctorRequest.setId(id);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
-                        .data(doctorService.update(doctor))
+                        .data(doctorService.update(doctorRequest, id, roleId))
                         .code(200)
                         .status(HttpStatus.OK)
                         .build()

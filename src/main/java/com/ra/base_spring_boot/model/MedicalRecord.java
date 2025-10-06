@@ -5,7 +5,7 @@ import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "medical_record")
@@ -35,4 +35,5 @@ public class MedicalRecord extends BaseObject {
     public void prePersist() {
         this.status= MedicalRecordStatus.OPEN;
     }
+    private List<User> userList;
 }

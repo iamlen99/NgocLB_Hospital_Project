@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Department;
 import com.ra.base_spring_boot.repository.IDepartmentRepository;
 import com.ra.base_spring_boot.services.IDepartmentService;
@@ -13,6 +14,6 @@ public class IDepartmentServiceImpl implements IDepartmentService {
     private IDepartmentRepository iDepartmentRepository;
 
     public Department findById(Long id){
-        return iDepartmentRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Department not found"));
+        return iDepartmentRepository.findById(id).orElseThrow(()->new HttpNotFound("Department not found"));
     }
 }

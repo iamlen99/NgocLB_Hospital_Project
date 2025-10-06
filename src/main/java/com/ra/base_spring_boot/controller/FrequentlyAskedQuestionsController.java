@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+
 @RestController
 @RequestMapping("/api/public")
 public class FrequentlyAskedQuestionsController {
@@ -17,11 +19,11 @@ public class FrequentlyAskedQuestionsController {
 
     @PostMapping("/contact")
     public ResponseEntity<?> postQuestion(@Valid @RequestBody FrequentlyAskedQuestions frequentlyAskedQuestions) {
-        return ResponseEntity.ok().body(
+        return ResponseEntity.created(URI.create("/api/public/contact")).body(
                 ResponseWrapper.builder()
-                        .code(200)
+                        .code(201)
                         .data(frequentlyAskedQuestionsService.post(frequentlyAskedQuestions))
-                        .status(HttpStatus.OK)
+                        .status(HttpStatus.CREATED)
                         .build()
         );
     }
