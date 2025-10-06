@@ -11,7 +11,7 @@ public interface IUserService {
     User findById(Long id);
     User create(UserRequest userRequest, Long roleId);
     Page<UserRequest> findAll(int page, int size);
-    String findByUsername(String username);
+    User findByUsername(String username);
     User update(UserRequest userRequest, Long id, Long roleId);
     void delete(Long id);
     MyUserDetails getAuthenticatedUser();

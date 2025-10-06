@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DoctorRequest;
+import com.ra.base_spring_boot.dto.resp.DoctorResponse;
 import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.services.IDoctorService;
 import jakarta.validation.Valid;
@@ -21,7 +22,7 @@ public class DoctorController {
 
     @GetMapping
     public ResponseEntity<?> listAllDoctors(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int pageSize) {
-        Page<DoctorRequest> doctorPage = doctorService.findAll(page, pageSize);
+        Page<DoctorResponse> doctorPage = doctorService.findAll(page, pageSize);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .data(doctorPage.getContent())
@@ -35,7 +36,7 @@ public class DoctorController {
     public ResponseEntity<?> createDoctor(@Valid @RequestBody DoctorRequest doctorRequest, @RequestParam(required = false) Long roleId) {
         return ResponseEntity.created(URI.create("/api/admin/staff")).body(
                 ResponseWrapper.builder()
-                        .data(doctorService.create(doctorRequest, roleId))
+                        .data(doctorService.create(doctorRequest))
                         .code(201)
                         .status(HttpStatus.CREATED)
                         .build()
@@ -58,7 +59,7 @@ public class DoctorController {
         doctorRequest.setId(id);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
-                        .data(doctorService.update(doctorRequest, id, roleId))
+                        .data(doctorService.update(doctorRequest, id))
                         .code(200)
                         .status(HttpStatus.OK)
                         .build()

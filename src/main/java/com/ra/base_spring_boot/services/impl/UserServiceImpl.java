@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.UserRequest;
+import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.UserRole;
@@ -43,16 +44,19 @@ public class UserServiceImpl implements IUserService {
         return userRepository.findById(id).orElseThrow(() -> new HttpNotFound("Can't find User with id: " + id));
     }
 
-    public String findByUsername(String username) {
-        userRepository.findByUsername(username).orElseThrow(() -> new HttpNotFound("Can't find User with username: " + username));
-        return username;
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username).orElseThrow(() -> new HttpNotFound("Can't find User with username: " + username));
     }
 
     public User create(UserRequest userRequest, Long roleId) {
-        User newUser = new User();
-        newUser.setUsername(findByUsername(userRequest.getUsername()));
-        newUser.setStatus(false);
-        newUser.setCreatedDate(LocalDateTime.now());
+        if(findByUsername(userRequest.getUsername()) != null){
+            throw new HttpConflict("Username already exists");
+        }
+        User newUser = User.builder()
+                .username(userRequest.getUsername())
+                .password(passwordEncoder.encode(userRequest.getPassword()))
+                .status(true)
+                .build();
         User userSaved = userRepository.save(newUser);
         if (roleId != null) {
             UserRole newUserRole = new UserRole();
@@ -74,11 +78,8 @@ public class UserServiceImpl implements IUserService {
     }
 
     public User update(UserRequest userRequest, Long id, Long roleId) {
-        User userLogin = getAuthenticatedUser().getUser();
         User userUpdate = findById(id);
         userUpdate.setPassword(passwordEncoder.encode(userRequest.getPassword()));
-        userUpdate.setUpdatedBy(findById(userLogin.getUpdatedBy().getId()));
-        userUpdate.setUpdatedDate(LocalDateTime.now());
         userUpdate.setStatus(userRequest.getStatus());
         User userSaved = userRepository.save(userUpdate);
         if (roleId != null) {
