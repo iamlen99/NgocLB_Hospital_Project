@@ -2,7 +2,7 @@ package com.ra.base_spring_boot.listener;
 
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.services.IAuthService;
+import com.ra.base_spring_boot.services.IUserService;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import lombok.RequiredArgsConstructor;
@@ -15,11 +15,11 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class AuditEntityListener
 {
-    private static IAuthService authService;
+    private static IUserService userService;
 
     @Autowired
-    public void setAuthService (IAuthService authService){
-        AuditEntityListener.authService = authService;
+    public void setAuthService (IUserService userService){
+        AuditEntityListener.userService = userService;
     }
 
     @PrePersist
@@ -28,7 +28,7 @@ public class AuditEntityListener
         entity.setCreatedDate(now);
         entity.setUpdatedDate(now);
 
-        User currentUser = authService.getCurrentUser();
+        User currentUser = userService.getAuthenticatedUser().getUser();
         entity.setCreatedBy(currentUser);
         entity.setUpdatedBy(currentUser);
     }
@@ -37,7 +37,7 @@ public class AuditEntityListener
     public void preUpdate(BaseObject entity) {
         entity.setUpdatedDate(LocalDateTime.now());
 
-        User currentUser = authService.getCurrentUser();
+        User currentUser = userService.getAuthenticatedUser().getUser();
         entity.setUpdatedBy(currentUser);
     }
 }
