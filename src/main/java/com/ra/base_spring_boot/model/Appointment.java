@@ -31,6 +31,7 @@ public class Appointment extends BaseObject {
 
     private String note;
 
+    @PrePersist
     public void prePersist() {
         this.status = AppointmentStatus.PENDING;
     }

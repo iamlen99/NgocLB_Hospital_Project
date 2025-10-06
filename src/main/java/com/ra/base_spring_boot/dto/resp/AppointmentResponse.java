@@ -1,0 +1,20 @@
+package com.ra.base_spring_boot.dto.resp;
+
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Builder
+public class AppointmentResponse {
+    private String doctorName;
+
+    private String patientName;
+
+    private LocalDateTime appointmentDate;
+
+    private String note;
+}
