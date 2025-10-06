@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 public class DoctorServiceImpl implements IDoctorService {
@@ -42,15 +43,20 @@ public class DoctorServiceImpl implements IDoctorService {
         return doctorRepository.findAll(PageRequest.of(page, size))
                 .map(
                         doctor -> new DoctorRequest(
+                                doctor.getId(),
                                 doctor.getUser().getUsername(),
-                                doctor.getDepartment().getName()
+                                doctor.getDepartment().getId(),
+                                doctor.getDepartment().getName(),
+                                doctor.getSpecialization(),
+                                doctor.getLicenseNumber()
                         )
                 );
     }
 
-    public Doctor create(Doctor doctor, Long roleId) {
-        doctor.setUser(userService.findById(doctor.getUser().getId()));
-        doctor.setDepartment(departmentService.findById(doctor.getDepartment().getId()));
+    public Doctor create(DoctorRequest doctorRequest, Long roleId) {
+        Doctor doctor = new Doctor();
+        doctor.setUser(userService.findById(doctorRequest.getId()));
+        doctor.setDepartment(departmentService.findById(doctorRequest.getDepartmentId()));
         doctor.setCreatedBy(userService.getAuthenticatedUser().getUser());
         doctor.setCreatedDate(LocalDateTime.now());
         Doctor newDoctor = doctorRepository.save(doctor);
@@ -66,12 +72,12 @@ public class DoctorServiceImpl implements IDoctorService {
         return newDoctor;
     }
 
-    public Doctor update(Doctor doctor, Long id, Long roleId) {
+    public Doctor update(DoctorRequest doctorRequest, Long id, Long roleId) {
         Doctor doctorUpdate = findById(id);
-        doctorUpdate.setDepartment(departmentService.findById(doctor.getDepartment().getId()));
-        doctorUpdate.setUser(userService.findById(doctor.getUser().getId()));
-        doctorUpdate.setSpecialization(doctor.getSpecialization());
-        doctorUpdate.setLicenseNumber(doctor.getLicenseNumber());
+        doctorUpdate.setDepartment(departmentService.findById(doctorRequest.getDepartmentId()));
+        doctorUpdate.setUser(userService.findById(doctorRequest.getId()));
+        doctorUpdate.setSpecialization(doctorRequest.getSpecialization());
+        doctorUpdate.setLicenseNumber(doctorRequest.getLicenseNumber());
         doctorUpdate.setUpdatedBy(userService.getAuthenticatedUser().getUser());
         doctorUpdate.setUpdatedDate(LocalDateTime.now());
         Doctor doctorSaved = doctorRepository.save(doctorUpdate);

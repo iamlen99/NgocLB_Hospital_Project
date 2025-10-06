@@ -38,19 +38,22 @@ public class UserServiceImpl implements IUserService {
     @Autowired
     private IRoleRepository roleRepository;
 
+
     public User findById(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new HttpNotFound("Can't find User with id: " + id));
     }
 
-    public void findByUsername(String username) {
+    public String findByUsername(String username) {
         userRepository.findByUsername(username).orElseThrow(() -> new HttpNotFound("Can't find User with username: " + username));
+        return username;
     }
 
-    public User create(User user, Long roleId) {
-        findByUsername(user.getUsername());
-        user.setCreatedBy(findById(user.getCreatedBy().getId()));
-        user.setCreatedDate(LocalDateTime.now());
-        User userSaved = userRepository.save(user);
+    public User create(UserRequest userRequest, Long roleId) {
+        User newUser = new User();
+        newUser.setUsername(findByUsername(userRequest.getUsername()));
+        newUser.setStatus(false);
+        newUser.setCreatedDate(LocalDateTime.now());
+        User userSaved = userRepository.save(newUser);
         if (roleId != null) {
             UserRole newUserRole = new UserRole();
             newUserRole.setUser(userSaved);
@@ -70,11 +73,13 @@ public class UserServiceImpl implements IUserService {
                 ;
     }
 
-    public User update(User user, Long id, Long roleId) {
+    public User update(UserRequest userRequest, Long id, Long roleId) {
+        User userLogin = getAuthenticatedUser().getUser();
         User userUpdate = findById(id);
-        userUpdate.setPassword(passwordEncoder.encode(user.getPassword()));
-        userUpdate.setUpdatedBy(findById(user.getUpdatedBy().getId()));
+        userUpdate.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        userUpdate.setUpdatedBy(findById(userLogin.getUpdatedBy().getId()));
         userUpdate.setUpdatedDate(LocalDateTime.now());
+        userUpdate.setStatus(userRequest.getStatus());
         User userSaved = userRepository.save(userUpdate);
         if (roleId != null) {
             UserRole userRole = userRoleService.findByUserAndRole(userSaved.getId(), roleId);

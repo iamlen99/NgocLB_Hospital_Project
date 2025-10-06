@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 public interface IDoctorService {
     Doctor findById(Long id);
     Page<DoctorRequest> findAll(int page, int size);
-    Doctor create(Doctor doctor, Long roleId);
-    Doctor update(Doctor doctor, Long id, Long roleId);
+    Doctor create(DoctorRequest doctorRequest, Long roleId);
+    Doctor update(DoctorRequest doctorRequest, Long id, Long roleId);
     void delete(Long id);
 }

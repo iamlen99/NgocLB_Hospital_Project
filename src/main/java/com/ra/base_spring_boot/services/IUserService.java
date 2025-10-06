@@ -9,10 +9,10 @@ import java.util.List;
 
 public interface IUserService {
     User findById(Long id);
-    User create(User user, Long roleId);
+    User create(UserRequest userRequest, Long roleId);
     Page<UserRequest> findAll(int page, int size);
-    void findByUsername(String username);
-    User update(User user, Long id, Long roleId);
+    String findByUsername(String username);
+    User update(UserRequest userRequest, Long id, Long roleId);
     void delete(Long id);
     MyUserDetails getAuthenticatedUser();
     User updateStatus(Long id, Boolean status);
