@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.MedicalRecordAccessUpdate;
 import com.ra.base_spring_boot.dto.req.MedicalRecordRequest;
+import com.ra.base_spring_boot.dto.resp.RecordResponse;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.User;
@@ -12,13 +13,14 @@ import com.ra.base_spring_boot.services.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class MedicalServiceImpl implements IMedicalRecordService {
+public class MedicalRecordServiceImpl implements IMedicalRecordService {
     @Autowired
     private IMedicalRecordRepository medicalRecordRepository;
     @Autowired
@@ -54,5 +56,19 @@ public class MedicalServiceImpl implements IMedicalRecordService {
             medicalRecord.setStatus(MedicalRecordStatus.valueOf(request.getMedicalRecordStatus().toUpperCase()));
         }
         return medicalRecordRepository.save(medicalRecord);
+    }
+
+    public MedicalRecord findById(Long id) {
+        return medicalRecordRepository.findById(id).orElseThrow(() -> new HttpNotFound("MedicalRecord with id " + id + " not found!"));
+    }
+
+    public Page<RecordResponse> findAllByDepartmentId(Long departmentId, int page, int size) {
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
+        return medicalRecordRepository.findAllMedicalRecordsByDepartmentId(departmentId, pageable);
+    }
+
+    public MedicalRecord findByIdAndDepartmentId(Long id, Long departmentId) {
+        return medicalRecordRepository.findByIdAndDepartmentId(id, departmentId)
+                .orElseThrow(() -> new HttpNotFound("MedicalRecord with not found!"));
     }
 }

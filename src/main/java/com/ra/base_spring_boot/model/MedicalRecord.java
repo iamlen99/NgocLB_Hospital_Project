@@ -32,8 +32,10 @@ public class MedicalRecord extends BaseObject {
 
     private String text;
 
+    @PrePersist
     public void prePersist() {
         this.status= MedicalRecordStatus.OPEN;
     }
+
     private List<User> userList;
 }

@@ -3,7 +3,6 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DoctorRequest;
 import com.ra.base_spring_boot.dto.resp.DoctorResponse;
-import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.services.IDoctorService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

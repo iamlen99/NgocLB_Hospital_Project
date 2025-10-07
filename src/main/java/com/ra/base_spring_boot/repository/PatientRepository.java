@@ -1,8 +1,47 @@
 package com.ra.base_spring_boot.repository;
 
+import com.ra.base_spring_boot.dto.resp.PatientResponse;
 import com.ra.base_spring_boot.model.Patient;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
 
 public interface PatientRepository extends JpaRepository<Patient, Long>
 {
+    @Query(""" 
+            SELECT COUNT(p) FROM Patient p
+            WHERE MONTH(p.createdDate) = MONTH(CURRENT_DATE)
+            AND YEAR(p.createdDate) = YEAR(CURRENT_DATE)
+            """)
+    Long countPatientsThisMonth();
+
+    @Query("""
+                SELECT DISTINCT new com.ra.base_spring_boot.dto.resp.PatientSummaryResponse(
+                    p.patientCode,
+                    p.fullName,
+                    p.dateOfBirth,
+                    p.gender,
+                    p.address,
+                    p.phone
+                )
+                FROM Patient p
+                JOIN Appointment a ON p.id = a.patient.id
+                WHERE a.doctor.department.id = :departmentId
+                AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
+            """)
+    Page<PatientResponse> findAllPatientsByDepartmentId(@Param("departmentId") Long departmentId, Pageable pageable);
+
+    @Query("""
+                SELECT DISTINCT p
+                FROM Patient p
+                JOIN Appointment a ON p.id = a.patient.id
+                WHERE p.id =:id
+                    AND a.doctor.department.id = :departmentId
+                    AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
+            """)
+    Optional<Patient> findPatientByIdAndDepartmentId(@Param("id") Long id, @Param("departmentId") Long departmentId);
 }

@@ -7,18 +7,21 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-public interface AppointmentRepository extends JpaRepository<Appointment, Long>
-{
+import java.time.LocalDateTime;
+
+public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     @Query("""
-    SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
-        u.fullName,
-        a.patient.fullName,
-        a.appointmentDate,
-        a.note
-    )
-    FROM Appointment a
-    JOIN UserProfile u on u.user.id = a.doctor.user.id
-    WHERE a.doctor.department.id = :departmentId
-""")
+                SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
+                    u.fullName,
+                    a.patient.fullName,
+                    a.appointmentDate,
+                    a.note
+                )
+                FROM Appointment a
+                JOIN UserProfile u ON u.user.id = a.doctor.user.id
+                WHERE a.doctor.department.id = :departmentId
+            """)
     Page<AppointmentResponse> findAllAppointments(Long departmentId, Pageable pageable);
+
+    Long countByAppointmentDateBetween(LocalDateTime start, LocalDateTime end);
 }

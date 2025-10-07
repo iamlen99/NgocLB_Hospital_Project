@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 @RestController
-@RequestMapping("/api/admin/appointments")
+@RequestMapping("/api/manager/appointments")
 @RequiredArgsConstructor
 public class AppointmentController {
     private final AppointmentService appointmentService;
@@ -24,7 +24,7 @@ public class AppointmentController {
             @PathVariable Long departmentId)
     {
         Appointment appointment = appointmentService.addAppointment(departmentId, appointmentRequest);
-        return ResponseEntity.created(URI.create("/api/admin/appointments/" + appointment.getId()))
+        return ResponseEntity.created(URI.create("/api/manager/appointments/" + appointment.getId()))
                 .body(ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
                         .code(201)

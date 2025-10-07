@@ -1,9 +1,7 @@
 package com.ra.base_spring_boot.model;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDateTime;
 
 @Entity

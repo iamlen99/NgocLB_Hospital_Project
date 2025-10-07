@@ -1,22 +1,15 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.resp.PatientResponse;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Patient;
-import com.ra.base_spring_boot.model.Role;
-import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.repository.PatientRepository;
-import com.ra.base_spring_boot.repository.IRoleRepository;
-import com.ra.base_spring_boot.repository.UserRoleRepository;
-import com.ra.base_spring_boot.services.IDepartmentService;
 import com.ra.base_spring_boot.services.PatientService;
-import com.ra.base_spring_boot.services.IUserService;
-import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -27,19 +20,15 @@ public class PatientServiceImpl implements PatientService {
         return patientRepository.findById(id).orElseThrow(() -> new HttpNotFound("Patient with id " + id + " not found!"));
     }
 
-//    public Page<PatientRequest> findAll(int page, int size) {
-//        return patientRepository.findAll(PageRequest.of(page, size))
-//                .map(
-//                        patient -> new PatientRequest(
-//                                patient.getId(),
-//                                patient.getUser().getUsername(),
-//                                patient.getDepartment().getId(),
-//                                patient.getDepartment().getName(),
-//                                patient.getSpecialization(),
-//                                patient.getLicenseNumber()
-//                        )
-//                );
-//    }
+    public Page<PatientResponse> findAllByDepartmentId(Long departmentId, int page, int size) {
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
+        return patientRepository.findAllPatientsByDepartmentId(departmentId, pageable);
+    }
+
+    public Patient findByIdAndDepartmentId(Long id, Long departmentId) {
+        return patientRepository.findPatientByIdAndDepartmentId(id, departmentId)
+                .orElseThrow(() -> new HttpNotFound("Patient with id " + id + " not found!"));
+    }
 
 //    public Patient create(PatientRequest patientRequest, Long roleId) {
 //        Patient patient = new Patient();
