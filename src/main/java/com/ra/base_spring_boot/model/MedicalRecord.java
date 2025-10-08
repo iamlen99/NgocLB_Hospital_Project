@@ -5,6 +5,7 @@ import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -38,4 +39,6 @@ public class MedicalRecord extends BaseObject {
     }
 
     private List<User> userList;
+
+    private List<VisitEncounter> encounters = new ArrayList<>();
 }

@@ -28,7 +28,7 @@ public class AppointmentController {
                 .body(ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
                         .code(201)
-                        .data("Created new appointment successfully")
+                        .data(appointment)
                         .build()
         );
     }

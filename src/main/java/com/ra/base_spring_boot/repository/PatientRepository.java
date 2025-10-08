@@ -20,7 +20,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
     Long countPatientsThisMonth();
 
     @Query("""
-                SELECT DISTINCT new com.ra.base_spring_boot.dto.resp.PatientSummaryResponse(
+                SELECT DISTINCT new com.ra.base_spring_boot.dto.resp.PatientResponse(
                     p.patientCode,
                     p.fullName,
                     p.dateOfBirth,
@@ -44,4 +44,30 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
             """)
     Optional<Patient> findPatientByIdAndDepartmentId(@Param("id") Long id, @Param("departmentId") Long departmentId);
+
+    @Query("""
+                SELECT new com.ra.base_spring_boot.dto.resp.PatientResponse(
+                    p.patientCode,
+                    p.fullName,
+                    p.dateOfBirth,
+                    p.gender,
+                    p.address,
+                    p.phone
+                )
+                FROM Patient p
+                JOIN Appointment a ON p = a.patient
+                WHERE a.doctor.id = :doctorId
+                AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
+            """)
+    Page<PatientResponse> findAllPatientsByCurrentDoctor(@Param("doctorId") Long doctorId, Pageable pageable);
+
+    @Query("""
+                SELECT DISTINCT p
+                FROM Patient p
+                JOIN Appointment a ON p = a.patient
+                WHERE p.id =:id
+                    AND a.doctor.id = :doctorId
+                    AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
+            """)
+    Optional<Patient> findPatientByIdAndCurrentDoctorId(@Param("id") Long id, @Param("doctorId") Long doctorId);
 }

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/admin/reports")
 @RequiredArgsConstructor
-public class ReportController {
+public class AdminReportController {
     private final PatientReportService patientReportService;
     private final DoctorReportService doctorReportService;
     private final AppointmentReportService appointmentReportService;

@@ -2,33 +2,43 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.MedicalRecordAccessUpdate;
 import com.ra.base_spring_boot.dto.req.MedicalRecordRequest;
+import com.ra.base_spring_boot.dto.resp.MedicalRecordResponse;
+import com.ra.base_spring_boot.dto.req.VisitEncounterRequest;
 import com.ra.base_spring_boot.dto.resp.RecordResponse;
+import com.ra.base_spring_boot.exception.HttpConflict;
+import com.ra.base_spring_boot.exception.HttpForbidden;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.User;
+import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import com.ra.base_spring_boot.repository.IMedicalRecordRepository;
 import com.ra.base_spring_boot.services.IMedicalRecordService;
 import com.ra.base_spring_boot.services.IUserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ra.base_spring_boot.validation.UserRoleValidator;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class MedicalRecordServiceImpl implements IMedicalRecordService {
-    @Autowired
-    private IMedicalRecordRepository medicalRecordRepository;
-    @Autowired
-    private IUserService userService;
+    private final IMedicalRecordRepository medicalRecordRepository;
+    private final IUserService userService;
+    private final UserRoleValidator userRoleValidator;
 
-    public Page<MedicalRecordRequest> listMedicalRecords(int page, int pageSize) {
+
+    public Page<MedicalRecordResponse> listMedicalRecords(int page, int pageSize) {
         PageRequest pageRequest = PageRequest.of(page, pageSize);
-        return medicalRecordRepository.findAll(pageRequest).map(medicalRecord -> new MedicalRecordRequest(
+        return medicalRecordRepository.findAll(pageRequest).map(medicalRecord -> new MedicalRecordResponse(
                 medicalRecord.getDoctor().getUser().getUsername(),
                 medicalRecord.getPatient().getFullName(),
                 medicalRecord.getStatus().toString()
@@ -67,8 +77,46 @@ public class MedicalRecordServiceImpl implements IMedicalRecordService {
         return medicalRecordRepository.findAllMedicalRecordsByDepartmentId(departmentId, pageable);
     }
 
+    @Override
+    public Page<RecordResponse> findAllByCurrentDoctor(int page, int size) {
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
+        User user = userService.getAuthenticatedUser().getUser();
+        if (userRoleValidator.isDoctor(user)) {
+            return medicalRecordRepository.findAllMedicalRecordsByDoctorId(user.getId(), pageable);
+        }
+        throw new HttpForbidden("You are not allowed to perform this operation");
+    }
+
     public MedicalRecord findByIdAndDepartmentId(Long id, Long departmentId) {
         return medicalRecordRepository.findByIdAndDepartmentId(id, departmentId)
-                .orElseThrow(() -> new HttpNotFound("MedicalRecord with not found!"));
+                .orElseThrow(() -> new HttpNotFound("MedicalRecord not found!"));
+    }
+
+    @Override
+    public MedicalRecord findByIdAndCurrentDoctorId(Long id) {
+        User user = userService.getAuthenticatedUser().getUser();
+        if (userRoleValidator.isDoctor(user)) {
+            medicalRecordRepository.findByIdAndCurrentDoctorId(id, user.getId())
+                    .orElseThrow(() -> new HttpNotFound("MedicalRecord not found!"));
+        }
+        throw new HttpForbidden("You are not allowed to perform this operation");
+    }
+
+    @Override
+    public MedicalRecord addMedicalRecord(MedicalRecordRequest request) {
+        return null;
+    }
+
+    @Override
+    public VisitEncounter addVisitEncounter(Long mediaRecordId, VisitEncounterRequest request) {
+        MedicalRecord record = findById(mediaRecordId);
+        return VisitEncounter.builder()
+                .medicalRecord(record)
+                .visitDate(LocalDateTime.now())
+                .symptoms(request.getSymptoms())
+                .diagnosis(request.getDiagnosis())
+                .treatmentPlan(request.getTreatmentPlan())
+                .followUpDate(request.getFollowUpDate())
+                .build();
     }
 }
