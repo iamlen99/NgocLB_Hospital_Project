@@ -1,16 +1,23 @@
 package com.ra.base_spring_boot.dto.req;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.ra.base_spring_boot.model.base.BaseObject;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
 
-@AllArgsConstructor
 @NoArgsConstructor
-@Data
+@AllArgsConstructor
+@Getter
+@Setter
 @Builder
-public class MedicalRecordRequest {
-    private String doctorName;
-    private String patientName;
-    private String medicalRecordStatus;
+public class MedicalRecordRequest extends BaseObject {
+    @NotNull(message = "Patient Id cannot be null")
+    private Long patientId;
+
+    @NotNull(message = "Doctor Id cannot be null")
+    private Long doctorId;
+
+    @NotNull(message = "Department Id cannot be null")
+    private Long departmentId;
+
+    private String text;
 }

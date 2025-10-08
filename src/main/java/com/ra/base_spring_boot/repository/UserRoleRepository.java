@@ -1,8 +1,10 @@
 package com.ra.base_spring_boot.repository;
 
+import com.ra.base_spring_boot.model.Role;
 import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.model.UserRoleId;
 import com.ra.base_spring_boot.model.constants.Permission;
+import com.ra.base_spring_boot.model.constants.RoleName;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -34,4 +36,7 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long>
 
     Optional<UserRole> findByUser_IdAndRole_Id(Long userId, Long roleId);
 
+    UserRole findByUserIdAndRole(Long userId, Role role);
+
+    Optional<UserRole> findByUserIdAndRole_RoleName(Long userId, RoleName roleRoleName);
 }
