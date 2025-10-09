@@ -17,7 +17,7 @@ public interface IMedicalRecordRepository extends JpaRepository<MedicalRecord,Lo
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.RecordResponse(
                     m.patient.fullName,
-                    u.fullName,
+                    up.fullName,
                     m.department.name,
                     m.text,
                     m.status
