@@ -4,6 +4,8 @@ import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "prescriptions")
 @NoArgsConstructor
@@ -11,8 +13,7 @@ import lombok.*;
 @Getter
 @Setter
 @Builder
-public class Prescription extends BaseObject
-{
+public class Prescription extends BaseObject {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "visit_id")
     private VisitEncounter visitEncounter;
@@ -22,4 +23,7 @@ public class Prescription extends BaseObject
     private Doctor doctor;
 
     private String note;
+
+    @OneToMany(mappedBy = "prescription", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private List<PrescriptionDetail> prescriptionDetailList;
 }

@@ -10,8 +10,7 @@ import lombok.*;
 @Getter
 @Setter
 @Builder
-public class PrescriptionDetail
-{
+public class PrescriptionDetail {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,4 +31,5 @@ public class PrescriptionDetail
 
     @Column(length = 50)
     private String duration;
+
 }
