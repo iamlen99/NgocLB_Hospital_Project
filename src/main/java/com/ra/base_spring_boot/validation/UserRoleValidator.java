@@ -18,4 +18,9 @@ public class UserRoleValidator {
         Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_DOCTOR);
         return userRole.isPresent();
     }
+
+    public boolean isAdmin(User user) {
+        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_ADMIN);
+        return userRole.isPresent();
+    }
 }

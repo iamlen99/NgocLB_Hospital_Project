@@ -6,6 +6,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Entity
 @Table(name = "patients")
@@ -14,8 +17,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @Builder
-public class Patient extends BaseObject
-{
+public class Patient extends BaseObject {
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
     @JoinColumn(name = "user_id")
@@ -43,4 +45,7 @@ public class Patient extends BaseObject
 
     @Column(name = "emergency_contact", length = 11)
     private String emergencyContact;
+
+    @OneToMany(mappedBy = "patient", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VitalSign> vitalSigns = new ArrayList<>();
 }

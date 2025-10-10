@@ -4,5 +4,7 @@ public enum LabRequestStatus {
     PENDING,
     IN_PROGRESS,
     COMPLETED,
-    CANCELLED
+    CANCELLED,
+    COLLECTED,
+    TRANSFERRED
 }

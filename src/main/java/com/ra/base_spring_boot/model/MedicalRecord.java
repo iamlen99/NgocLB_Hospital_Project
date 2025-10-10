@@ -35,10 +35,16 @@ public class MedicalRecord extends BaseObject {
 
     @PrePersist
     public void prePersist() {
-        this.status= MedicalRecordStatus.OPEN;
+        this.status = MedicalRecordStatus.OPEN;
     }
 
-    private List<User> userList;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "medical_record_access",
+            joinColumns = @JoinColumn(name = "medical_record_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private List<User> accessibleUsers = new ArrayList<>();
 
     private List<VisitEncounter> encounters = new ArrayList<>();
 }

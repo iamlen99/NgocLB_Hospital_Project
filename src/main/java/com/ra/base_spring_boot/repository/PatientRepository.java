@@ -26,7 +26,8 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     p.dateOfBirth,
                     p.gender,
                     p.address,
-                    p.phone
+                    p.phone,
+                    p.vitalSigns
                 )
                 FROM Patient p
                 JOIN Appointment a ON p.id = a.patient.id
@@ -52,7 +53,8 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     p.dateOfBirth,
                     p.gender,
                     p.address,
-                    p.phone
+                    p.phone,
+                    p.vitalSigns
                 )
                 FROM Patient p
                 JOIN Appointment a ON p = a.patient
