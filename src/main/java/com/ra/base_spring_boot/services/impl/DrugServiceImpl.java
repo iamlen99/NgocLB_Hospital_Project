@@ -29,7 +29,7 @@ public class DrugServiceImpl implements DrugService {
     }
 
     @Override
-    public void addDrug(DrugRequest drugRequest) {
+    public Drug addDrug(DrugRequest drugRequest) {
         if (drugRepository.existsByDrugCode(drugRequest.getDrugCode())) {
             throw new HttpConflict("Drug code already exists");
         }
@@ -44,7 +44,7 @@ public class DrugServiceImpl implements DrugService {
                 .manufacturer(drugRequest.getManufacturer())
                 .expiryDate(drugRequest.getExpiryDate())
                 .build();
-        drugRepository.save(drug);
+        return drugRepository.save(drug);
     }
 
     @Override

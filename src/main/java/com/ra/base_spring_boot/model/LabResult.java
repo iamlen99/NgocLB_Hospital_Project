@@ -35,4 +35,9 @@ public class LabResult {
 
     @Column(name = "verified_date")
     private LocalDateTime verifiedDate;
+
+    @PrePersist
+    public void prePersist() {
+        this.verifiedDate = LocalDateTime.now();
+    }
 }

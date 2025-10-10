@@ -16,6 +16,7 @@ import java.util.Optional;
 public interface IMedicalRecordRepository extends JpaRepository<MedicalRecord,Long> {
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.RecordResponse(
+                    m.id,
                     m.patient.fullName,
                     up.fullName,
                     m.department.name,
@@ -40,6 +41,7 @@ public interface IMedicalRecordRepository extends JpaRepository<MedicalRecord,Lo
 
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.RecordResponse(
+                    m.id,
                     m.patient.fullName,
                     up.fullName,
                     m.department.name,

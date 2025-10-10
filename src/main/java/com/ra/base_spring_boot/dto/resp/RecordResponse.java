@@ -9,6 +9,8 @@ import lombok.*;
 @Setter
 @Builder
 public class RecordResponse {
+    private Long id;
+
     private String patientName;
 
     private String doctorName;

@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.FormLogin;
 import com.ra.base_spring_boot.dto.req.FormRegister;
+import com.ra.base_spring_boot.dto.req.UserRoleRequest;
 import com.ra.base_spring_boot.dto.resp.JwtResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.Role;
@@ -56,7 +57,11 @@ public class AuthServiceImpl implements IAuthService {
                 .status(true)
                 .build();
         userRepository.save(user);
-        userRoleService.assignRoleWithPermission(user.getId(), role.getId(), Permission.VIEW_MEDICAL_RECORD);
+        UserRoleRequest request = new UserRoleRequest();
+        request.setUserName(formRegister.getUsername());
+        request.setRoleName(role.getRoleName());
+        request.setPermission(Permission.VIEW_MEDICAL_RECORD);
+        userRoleService.assignRoleWithPermission(request);
     }
 
     @Override

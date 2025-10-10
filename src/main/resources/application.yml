@@ -25,3 +25,8 @@ jwt:
     access: 864000
 server:
   port: 8080
+
+cloudinary:
+  cloud_name: dwfphppwr
+  api_key: 871545392476297
+  api_secret: LjQnJtC9G1LCMb1LM-wvpML4lmg
