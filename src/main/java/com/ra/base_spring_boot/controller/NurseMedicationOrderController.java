@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.MedicationOrderRequestStatus;
 import com.ra.base_spring_boot.services.NurseMedicationOrderService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class NurseMedicationOrderController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestBody MedicationOrderRequestStatus medicationOrderRequestStatus) {
+    public ResponseEntity<?> updateStatus(@PathVariable Long id,@Valid @RequestBody MedicationOrderRequestStatus medicationOrderRequestStatus) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)

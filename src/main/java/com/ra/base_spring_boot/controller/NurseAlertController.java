@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.AlertRequest;
 import com.ra.base_spring_boot.services.NurseAlertService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +16,7 @@ public class NurseAlertController {
     private NurseAlertService nurseAlertService;
 
     @PostMapping
-    public ResponseEntity<?> createAlert(@RequestBody AlertRequest alertRequest) {
+    public ResponseEntity<?> createAlert(@Valid @RequestBody AlertRequest alertRequest) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .code(200)
@@ -29,8 +30,8 @@ public class NurseAlertController {
     public ResponseEntity<?> getAlert(@PathVariable Long departmentId, @PathVariable Long patientId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
-                .code(200)
-                .status(HttpStatus.OK)
+                        .code(200)
+                        .status(HttpStatus.OK)
                         .data(nurseAlertService.getAlertListInDepartment(page, size, departmentId, patientId))
                         .build()
         );

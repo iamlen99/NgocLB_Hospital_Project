@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.MedicalRecordAccessUpdate;
 import com.ra.base_spring_boot.services.IMedicalRecordService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,7 +38,7 @@ public class MedicalRecordController {
     }
 
     @PatchMapping("/{id}/access")
-    public ResponseEntity<?> updateMedicalRecord(@PathVariable Long id, @RequestBody MedicalRecordAccessUpdate request) {
+    public ResponseEntity<?> updateMedicalRecord(@PathVariable Long id,@Valid @RequestBody MedicalRecordAccessUpdate request) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)

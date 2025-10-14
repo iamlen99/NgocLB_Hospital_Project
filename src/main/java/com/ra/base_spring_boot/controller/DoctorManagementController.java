@@ -4,6 +4,7 @@ import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DoctorEvaluationRequest;
 import com.ra.base_spring_boot.dto.req.WeeklyScheduleUpdate;
 import com.ra.base_spring_boot.services.IDoctorManagementService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +41,7 @@ public class DoctorManagementController {
     }
 
     @PostMapping("/department/{departmentId}/doctor/{doctorId}/schedule")
-    public ResponseEntity<?> createWeeklySchedule(@PathVariable Long departmentId, @RequestBody WeeklyScheduleUpdate weeklyScheduleUpdate, @PathVariable Long doctorId) {
+    public ResponseEntity<?> createWeeklySchedule(@PathVariable Long departmentId, @Valid @RequestBody WeeklyScheduleUpdate weeklyScheduleUpdate, @PathVariable Long doctorId) {
         return ResponseEntity.created(URI.create("/api/manager/staff/departments/" + departmentId + "/doctor/" + doctorId + "/schedule")).body(
                 ResponseWrapper.builder()
                         .data(doctorManagementService.updateWeeklySchedule(doctorId, weeklyScheduleUpdate, departmentId))
@@ -51,7 +52,7 @@ public class DoctorManagementController {
     }
 
     @PostMapping("/department/{departmentId}/doctor/{doctorId}/evaluation")
-    public ResponseEntity<?> createEvaluation(@PathVariable Long departmentId, @RequestBody DoctorEvaluationRequest doctorEvaluationRequest, @PathVariable Long doctorId) {
+    public ResponseEntity<?> createEvaluation(@PathVariable Long departmentId,@Valid @RequestBody DoctorEvaluationRequest doctorEvaluationRequest, @PathVariable Long doctorId) {
         return ResponseEntity.created(URI.create("/api/manager/staff/departments/" + departmentId + "/doctor/" + doctorId + "/evaluation")).body(
                 ResponseWrapper.builder()
                         .data(doctorManagementService.createEvaluation(doctorId, doctorEvaluationRequest, departmentId))

@@ -6,6 +6,7 @@ import com.ra.base_spring_boot.dto.req.VisitEncounterRequest;
 import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.services.IMedicalRecordService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,7 +49,7 @@ public class DoctorMedicalRecordController {
 
     @PatchMapping("/{medicalRecordId}/encounters")
     public ResponseEntity<?> handleAddVisitEncounter(
-            @RequestBody VisitEncounterRequest request,
+          @Valid @RequestBody VisitEncounterRequest request,
             @PathVariable Long medicalRecordId)
     {
         VisitEncounter encounter = medicalRecordService.addVisitEncounter(medicalRecordId, request);

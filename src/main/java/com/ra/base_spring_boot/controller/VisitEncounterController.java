@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.VisitEncounterRequest;
 import com.ra.base_spring_boot.services.IVisitEncounterService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ public class VisitEncounterController {
     private IVisitEncounterService visitEncounterService;
 
     @PostMapping
-    public ResponseEntity<?> createVisitEncounter(@RequestBody VisitEncounterRequest visitEncounterRequest) {
+    public ResponseEntity<?> createVisitEncounter(@Valid @RequestBody VisitEncounterRequest visitEncounterRequest) {
         return ResponseEntity.created(URI.create("/api/doctor/encounters")).body(
                 ResponseWrapper.builder()
                         .data(visitEncounterService.createVisitEncounter(visitEncounterRequest))
@@ -28,7 +29,7 @@ public class VisitEncounterController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateVisitEncounter(@RequestBody VisitEncounterRequest visitEncounterRequest, @PathVariable Long id) {
+    public ResponseEntity<?> updateVisitEncounter(@Valid @RequestBody VisitEncounterRequest visitEncounterRequest, @PathVariable Long id) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .data(visitEncounterService.updateVisitEncounter(visitEncounterRequest))

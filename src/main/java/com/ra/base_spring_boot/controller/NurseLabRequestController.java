@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("//api/nurse/lab-requests")
+@RequestMapping("/api/nurse/lab-requests")
 public class NurseLabRequestController {
     @Autowired
     private NurseLabRequestService nurseLabRequestService;

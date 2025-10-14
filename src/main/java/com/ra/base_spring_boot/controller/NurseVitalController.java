@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.VitalSignRequest;
 import com.ra.base_spring_boot.services.NurseVitalService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ public class NurseVitalController {
     private NurseVitalService nurseVitalService;
 
     @PostMapping
-    public ResponseEntity<?> createVitals(@RequestBody VitalSignRequest vitalSignRequest, @RequestParam Long careNoteId) {
+    public ResponseEntity<?> createVitals(@Valid @RequestBody VitalSignRequest vitalSignRequest, @RequestParam Long careNoteId) {
         return ResponseEntity.created(URI.create("/api/nurse/vitals")).body(
                 ResponseWrapper.builder()
                         .code(201)

@@ -72,4 +72,6 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
             """)
     Optional<Patient> findPatientByIdAndCurrentDoctorId(@Param("id") Long id, @Param("doctorId") Long doctorId);
+
+    Patient findPatientByUser_id(Long id);
 }

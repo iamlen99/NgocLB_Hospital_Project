@@ -37,7 +37,13 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     }
 
     public Page<PrescriptionDetailResponse> findByPrescriptionId(Long id, int page, int size) {
-        return prescriptionDetailRepository.findByPrescription_Id(PageRequest.of(page, size), id).map(prescriptionDetail -> new PrescriptionDetailResponse(prescriptionDetail.getId(), prescriptionDetail.getPrescription().getId(), prescriptionDetail.getDrug().getId(), prescriptionDetail.getDrug().getName(), prescriptionDetail.getDrug().getDrugCode(), prescriptionDetail.getDosage(), prescriptionDetail.getFrequency(), prescriptionDetail.getDuration()));
+        return prescriptionDetailRepository.findByPrescription_Id(PageRequest.of(page, size), id).map(prescriptionDetail -> new PrescriptionDetailResponse(
+                prescriptionDetail.getId(),
+                prescriptionDetail.getDrug().getDrugCode(),
+                prescriptionDetail.getDrug().getName(),
+                prescriptionDetail.getDosage(),
+                prescriptionDetail.getFrequency(),
+                prescriptionDetail.getDuration()));
     }
 
     public Prescription createPrescription(PrescriptionRequest prescriptionRequest, List<PrescriptionDetailRequest> prescriptionDetailRequests) {

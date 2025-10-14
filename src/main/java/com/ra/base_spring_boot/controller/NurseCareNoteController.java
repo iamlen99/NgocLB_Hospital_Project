@@ -4,6 +4,7 @@ import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.CareNoteRequest;
 import com.ra.base_spring_boot.dto.req.VitalSignRequest;
 import com.ra.base_spring_boot.services.NurseCareNoteService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class NurseCareNoteController {
     private NurseCareNoteService nurseCareNoteService;
 
     @PostMapping
-    public ResponseEntity<?> createCareNote(@RequestBody CareNoteRequest careNoteRequest, @RequestParam(required = false) List<VitalSignRequest> vitalSignRequests) {
+    public ResponseEntity<?> createCareNote(@Valid @RequestBody CareNoteRequest careNoteRequest, @RequestParam(required = false) List<VitalSignRequest> vitalSignRequests) {
         return ResponseEntity.created(URI.create("/api/nurse/care-notes")).body(
                 ResponseWrapper.builder()
                         .data(nurseCareNoteService.createCareNote(careNoteRequest, vitalSignRequests))
