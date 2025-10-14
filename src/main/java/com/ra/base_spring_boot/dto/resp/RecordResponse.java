@@ -18,8 +18,6 @@ public class RecordResponse {
     private String departmentName;
 
     private String text;
-
-    private MedicalRecordStatus status;
 }
 
 

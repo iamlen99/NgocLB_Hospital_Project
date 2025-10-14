@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.services;
 import com.ra.base_spring_boot.dto.req.PrescriptionDetailRequest;
 import com.ra.base_spring_boot.dto.req.PrescriptionRequest;
 import com.ra.base_spring_boot.dto.resp.PrescriptionDetailResponse;
+import com.ra.base_spring_boot.dto.resp.PrescriptionResponse;
 import com.ra.base_spring_boot.model.Prescription;
 import com.ra.base_spring_boot.model.PrescriptionDetail;
 import org.springframework.data.domain.Page;
@@ -27,4 +28,6 @@ public interface IPrescriptionService {
     void deleteById(Long id);
 
     Prescription updatePrescription(Long id, PrescriptionRequest prescriptionRequest, List<PrescriptionDetailRequest> prescriptionDetailRequests);
+
+    List<PrescriptionResponse> findAllByCurrentPatient(int page, int size);
 }

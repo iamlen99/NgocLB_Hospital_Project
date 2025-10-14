@@ -91,6 +91,16 @@ public class MedicalRecordServiceImpl implements IMedicalRecordService {
         throw new HttpForbidden("You are not allowed to perform this operation");
     }
 
+    @Override
+    public Page<RecordResponse> findAllByCurrentPatient(int page, int size) {
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
+        User user = userService.getAuthenticatedUser().getUser();
+        if (userRoleValidator.isPatient(user)) {
+            return medicalRecordRepository.findAllByPatientId(user.getId(), pageable);
+        }
+        throw new HttpForbidden("You are not allowed to perform this operation");
+    }
+
     public MedicalRecord findByIdAndDepartmentId(Long id, Long departmentId)
     {
         return medicalRecordRepository.findByIdAndDepartmentId(id, departmentId)

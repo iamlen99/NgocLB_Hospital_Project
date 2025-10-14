@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.LabResultDTO;
+import com.ra.base_spring_boot.dto.resp.LabResultResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbidden;
 import com.ra.base_spring_boot.exception.HttpNotFound;
@@ -20,6 +21,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +44,15 @@ public class LabResultServiceImpl implements LabResultService {
     public Page<LabResult> getAllLabResults(int page, int size) {
         Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size, Sort.by(Sort.Direction.DESC, "verifiedDate"));
         return labResultRepository.findAll(pageable);
+    }
+
+    @Override
+    public List<LabResultResponse> getLabResultsByCurrentPatient() {
+        User currentUser = userService.getAuthenticatedUser().getUser();
+        if(!userRoleValidator.isPatient(currentUser)) {
+            throw new HttpForbidden("You are not allowed to access this patient");
+        }
+        return labResultRepository.findAllByCurrentPatient(currentUser.getId());
     }
 
     @Override

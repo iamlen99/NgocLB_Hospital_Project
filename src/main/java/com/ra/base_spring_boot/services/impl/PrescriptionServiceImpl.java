@@ -3,17 +3,18 @@ package com.ra.base_spring_boot.services.impl;
 import com.ra.base_spring_boot.dto.req.PrescriptionDetailRequest;
 import com.ra.base_spring_boot.dto.req.PrescriptionRequest;
 import com.ra.base_spring_boot.dto.resp.PrescriptionDetailResponse;
+import com.ra.base_spring_boot.dto.resp.PrescriptionResponse;
+import com.ra.base_spring_boot.exception.HttpForbidden;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.*;
 import com.ra.base_spring_boot.repository.PrescriptionDetailRepository;
 import com.ra.base_spring_boot.repository.PrescriptionRepository;
-import com.ra.base_spring_boot.services.DrugService;
-import com.ra.base_spring_boot.services.IDoctorService;
-import com.ra.base_spring_boot.services.IPrescriptionService;
-import com.ra.base_spring_boot.services.IVisitEncounterService;
+import com.ra.base_spring_boot.services.*;
+import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
     private final IDoctorService doctorService;
     private final IVisitEncounterService visitEncounterService;
     private final DrugService drugService;
+    private final IUserService userService;
+    private final UserRoleValidator userRoleValidator;
 
     public Prescription findPrescriptionById(Long id) {
         return prescriptionRepository.findById(id).orElseThrow(() -> new HttpNotFound("Prescription not found"));
@@ -149,5 +152,15 @@ public class PrescriptionServiceImpl implements IPrescriptionService {
             }
         }
         return prescriptionRepository.save(prescription);
+    }
+
+    @Override
+    public List<PrescriptionResponse> findAllByCurrentPatient(int page, int size) {
+        Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
+        User currentUser = userService.getAuthenticatedUser().getUser();
+        if (!userRoleValidator.isPatient(currentUser)) {
+            throw new HttpForbidden("Current user is not a patient");
+        }
+        return prescriptionRepository.findAllByCurrentPatient(currentUser.getId());
     }
 }

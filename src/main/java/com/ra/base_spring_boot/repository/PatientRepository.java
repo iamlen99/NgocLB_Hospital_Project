@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.repository;
 
+import com.ra.base_spring_boot.dto.resp.PatientProfile;
 import com.ra.base_spring_boot.dto.resp.PatientResponse;
 import com.ra.base_spring_boot.model.Patient;
 import org.springframework.data.domain.Page;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 public interface PatientRepository extends JpaRepository<Patient, Long>
@@ -70,4 +72,24 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
             """)
     Optional<Patient> findPatientByIdAndCurrentDoctorId(@Param("id") Long id, @Param("doctorId") Long doctorId);
+
+    @Query("""
+                SELECT new com.ra.base_spring_boot.dto.resp.PatientProfile (
+                p.patientCode,
+                p.fullName,
+                p.dateOfBirth,
+                p.gender,
+                p.address,
+                p.phone,
+                up.avatarUrl,
+                p.insuranceNumber,
+                p.emergencyContact)
+                FROM Patient p
+                LEFT JOIN p.user u
+                LEFT JOIN u.profile up
+                where p.id = :patientId
+            """)
+    Optional<PatientProfile> findPatientById(@Param("patientId") Long patientId);
+
+    boolean existsByInsuranceNumber(String insuranceNumber);
 }

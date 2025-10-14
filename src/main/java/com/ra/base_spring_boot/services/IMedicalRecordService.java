@@ -16,6 +16,7 @@ public interface IMedicalRecordService {
     MedicalRecord findById(Long id);
     Page<RecordResponse> findAllByDepartmentId(Long departmentId, int page, int size);
     Page<RecordResponse> findAllByCurrentDoctor(int page, int size);
+    Page<RecordResponse> findAllByCurrentPatient(int page, int size);
 
     MedicalRecord findByIdAndDepartmentId(Long id, Long departmentId);
     MedicalRecord findByIdAndCurrentDoctorId(Long id);
