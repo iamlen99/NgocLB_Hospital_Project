@@ -19,18 +19,18 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long>
     @Query("""
                     select ur.permission from UserRole ur
                     where ur.user.id = :userId
-                    and ur.role.id = :roleId
+                    and ur.role.roleName = :roleName
             """)
-    List<Permission> getPermissions(Long userId, Long roleId);
+    List<Permission> getPermissions(Long userId, RoleName roleName);
 
     @Modifying
     @Query("""
                     delete from UserRole ur
                     where ur.user.id = :userId
-                    and ur.role.id = :roleId
+                    and ur.role.roleName = :roleName
                     and ur.permission = :permission
             """)
-    void removePermission(Long userId, Long roleId, Permission permission);
+    void removePermission(Long userId, RoleName roleName, Permission permission);
 
     Optional<UserRole> findByUser_Id(Long id);
 

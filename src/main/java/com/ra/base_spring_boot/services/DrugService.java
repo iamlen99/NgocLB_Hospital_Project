@@ -9,7 +9,7 @@ public interface DrugService {
 
     Page<Drug> getAllDrugs(int page, int size);
 
-    void addDrug(DrugRequest drugRequest);
+    Drug addDrug(DrugRequest drugRequest);
 
     void updateDrug(Long id, DrugRequest drugRequest);
 

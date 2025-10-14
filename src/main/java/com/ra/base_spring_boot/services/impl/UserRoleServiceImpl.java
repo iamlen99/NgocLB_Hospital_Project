@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.req.UserRoleRequest;
 import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Role;
@@ -7,9 +8,11 @@ import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.model.UserRoleId;
 import com.ra.base_spring_boot.model.constants.Permission;
-import com.ra.base_spring_boot.repository.IRoleRepository;
+import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.repository.IUserRepository;
 import com.ra.base_spring_boot.repository.UserRoleRepository;
+import com.ra.base_spring_boot.services.IRoleService;
+import com.ra.base_spring_boot.services.IUserService;
 import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,17 +24,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserRoleServiceImpl implements UserRoleService {
     private final IUserRepository userRepository;
-    private final IRoleRepository roleRepository;
+    private final IUserService userService;
+    private final IRoleService roleService;
     private final UserRoleRepository userRoleRepository;
 
 
     @Override
-    public void assignRoleWithPermission(Long userId, Long roleId, Permission permission) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new HttpNotFound("User not found"));
-        Role role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new HttpNotFound("Role not found"));
-        UserRoleId userRoleId = new UserRoleId(userId, roleId, permission);
+    public UserRole assignRoleWithPermission(UserRoleRequest request) {
+        User user = userService.findByUsername(request.getUserName());
+        Role role = roleService.findByRoleName(request.getRoleName());
+        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId(), request.getPermission());
 
         if (userRoleRepository.existsById(userRoleId)) {
             throw new HttpConflict("User already has this role with this permission");
@@ -41,19 +43,19 @@ public class UserRoleServiceImpl implements UserRoleService {
                 .id(userRoleId)
                 .user(user)
                 .role(role)
-                .permission(permission)
+                .permission(request.getPermission())
                 .build();
-        userRoleRepository.save(userRole);
+        return userRoleRepository.save(userRole);
     }
 
     @Override
-    public List<Permission> showPermission(Long userId, Long roleId) {
-        return userRoleRepository.getPermissions(userId, roleId);
+    public List<Permission> showPermission(Long userId, RoleName roleName) {
+        return userRoleRepository.getPermissions(userId, roleName);
     }
 
     @Override
-    public void revokePermission(Long userId, Long roleId, Permission permission) {
-        userRoleRepository.removePermission(userId, roleId, permission);
+    public void revokePermission(Long userId, RoleName roleName, Permission permission) {
+        userRoleRepository.removePermission(userId, roleName, permission);
     }
 
     public UserRole findByUserAndRole(Long userId, Long roleId) {

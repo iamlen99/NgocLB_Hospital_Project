@@ -15,7 +15,7 @@ import java.net.URI;
 @RestController
 @RequestMapping("/api/manager/appointments")
 @RequiredArgsConstructor
-public class AppointmentController {
+public class ManagerAppointmentController {
     private final AppointmentService appointmentService;
 
     @PostMapping("/departments/{departmentId}")

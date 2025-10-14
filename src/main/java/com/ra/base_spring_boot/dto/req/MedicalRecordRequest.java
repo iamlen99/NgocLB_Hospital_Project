@@ -9,7 +9,7 @@ import lombok.*;
 @Getter
 @Setter
 @Builder
-public class MedicalRecordRequest extends BaseObject {
+public class MedicalRecordRequest {
     @NotNull(message = "Patient Id cannot be null")
     private Long patientId;
 

@@ -9,6 +9,8 @@ import lombok.*;
 @Setter
 @Builder
 public class RecordResponse {
+    private Long id;
+
     private String patientName;
 
     private String doctorName;
@@ -16,8 +18,6 @@ public class RecordResponse {
     private String departmentName;
 
     private String text;
-
-    private MedicalRecordStatus status;
 }
 
 

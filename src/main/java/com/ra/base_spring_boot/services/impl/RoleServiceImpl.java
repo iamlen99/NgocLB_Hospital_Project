@@ -18,7 +18,7 @@ public class RoleServiceImpl implements IRoleService {
 
     @Override
     public Role findByRoleName(RoleName roleName) {
-        return roleRepository.findByRoleName(roleName).orElseThrow(() -> new HttpNotFound("role not found"));
+        return roleRepository.findByRoleName(roleName).orElseThrow(() -> new HttpNotFound("Role not found"));
     }
 
     @Override
@@ -29,7 +29,7 @@ public class RoleServiceImpl implements IRoleService {
     @Override
     public void addRole(RoleName roleName) {
         if (roleRepository.findByRoleName(roleName).isPresent()) {
-            throw new HttpConflict("role already exists");
+            throw new HttpConflict("Role already exists");
         }
         Role role = Role.builder()
                 .roleName(roleName)
@@ -40,7 +40,11 @@ public class RoleServiceImpl implements IRoleService {
     @Override
     public void updateRole(Long roleId, RoleName newRoleName) {
         Role existingRole = roleRepository.findById(roleId)
-                .orElseThrow(() -> new HttpNotFound("role not found"));
+                .orElseThrow(() -> new HttpNotFound("Role not found"));
+        if (!existingRole.getRoleName().equals(newRoleName) &&
+                roleRepository.findByRoleName(newRoleName).isPresent()) {
+            throw new HttpConflict("Role already exists");
+        }
         existingRole.setRoleName(newRoleName);
         roleRepository.save(existingRole);
     }
