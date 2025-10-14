@@ -30,7 +30,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
-    public void addDepartment(DepartmentRequest departmentRequest) {
+    public Department addDepartment(DepartmentRequest departmentRequest) {
         if (departmentRepository.existsByName(departmentRequest.getName())) {
             throw new HttpConflict("Department name already exists");
         }
@@ -40,14 +40,14 @@ public class DepartmentServiceImpl implements DepartmentService {
                 .location(departmentRequest.getLocation())
                 .description(departmentRequest.getDescription())
                 .build();
-        departmentRepository.save(department);
+        return departmentRepository.save(department);
     }
 
     @Override
     public void updateDepartment(Long id, DepartmentRequest departmentRequest) {
         Department existingDepartment = findById(id);
         if (!existingDepartment.getName().equals(departmentRequest.getName())
-        && departmentRepository.existsByName(departmentRequest.getName())) {
+                && departmentRepository.existsByName(departmentRequest.getName())) {
             throw new HttpConflict("Department name already exists");
         }
         existingDepartment.setName(departmentRequest.getName());

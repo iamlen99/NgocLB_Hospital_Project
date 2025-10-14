@@ -33,7 +33,9 @@ public class LabRequest extends BaseObject {
     @Column(name = "requested_date")
     private LocalDateTime requestedDate;
 
+    @PrePersist
     public void prePersist() {
         this.status = LabRequestStatus.PENDING;
+        this.requestedDate = LocalDateTime.now();
     }
 }

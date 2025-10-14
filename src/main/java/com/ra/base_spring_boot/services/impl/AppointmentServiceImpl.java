@@ -57,7 +57,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     public AppointmentResponse getAppointmentByIdAndCurrentDoctor(Long appointmentId) {
         User user = userService.getAuthenticatedUser().getUser();
         if (userRoleValidator.isDoctor(user)) {
-            return appointmentRepository.findAppointmentByIdAndCurrentDoctor(appointmentId,user.getId());
+            return appointmentRepository.findAppointmentByIdAndCurrentDoctor(appointmentId, user.getId());
         }
         throw new HttpForbidden("You are not allowed to perform this operation");
     }

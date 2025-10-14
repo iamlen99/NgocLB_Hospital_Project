@@ -22,4 +22,10 @@ public class User extends BaseObject
     private String password;
 
     private Boolean status;
+
+    @OneToOne(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            optional = false)
+    private UserProfile profile;
 }

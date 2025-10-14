@@ -9,7 +9,7 @@ public interface DepartmentService {
 
     Page<Department> getAllDepartments(int page, int size);
 
-    void addDepartment(DepartmentRequest userRequest);
+    Department addDepartment(DepartmentRequest userRequest);
 
     void updateDepartment(Long id, DepartmentRequest userRequest);
 

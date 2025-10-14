@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.FormLogin;
 import com.ra.base_spring_boot.dto.req.FormRegister;
+import com.ra.base_spring_boot.dto.req.UserRoleRequest;
 import com.ra.base_spring_boot.dto.resp.JwtResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.Role;
@@ -19,11 +20,8 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -36,18 +34,6 @@ public class AuthServiceImpl implements IAuthService {
     private final JwtProvider jwtProvider;
 
     @Override
-    public User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return null; // chưa login
-        }
-
-        String username = authentication.getName();
-        return userRepository.findByUsername(username).orElse(null);
-    }
-
-    @Override
     public void register(FormRegister formRegister) {
         Role role = roleService.findByRoleName(RoleName.ROLE_PATIENT);
         User user = User.builder()
@@ -56,7 +42,11 @@ public class AuthServiceImpl implements IAuthService {
                 .status(true)
                 .build();
         userRepository.save(user);
-        userRoleService.assignRoleWithPermission(user.getId(), role.getId(), Permission.VIEW_MEDICAL_RECORD);
+        UserRoleRequest request = new UserRoleRequest();
+        request.setUserName(formRegister.getUsername());
+        request.setRoleName(role.getRoleName());
+        request.setPermission(Permission.VIEW_MEDICAL_RECORD);
+        userRoleService.assignRoleWithPermission(request);
     }
 
     @Override

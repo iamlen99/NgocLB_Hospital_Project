@@ -16,6 +16,7 @@ import java.util.Optional;
 public interface IMedicalRecordRepository extends JpaRepository<MedicalRecord,Long> {
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.RecordResponse(
+                    m.id,
                     m.patient.fullName,
                     up.fullName,
                     m.department.name,
@@ -40,6 +41,7 @@ public interface IMedicalRecordRepository extends JpaRepository<MedicalRecord,Lo
 
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.RecordResponse(
+                    m.id,
                     m.patient.fullName,
                     up.fullName,
                     m.department.name,
@@ -65,4 +67,20 @@ public interface IMedicalRecordRepository extends JpaRepository<MedicalRecord,Lo
     boolean findByPatientId(Long patientId);
 
     Optional<MedicalRecord> findByPatientIdAndStatus(Long patientId, MedicalRecordStatus status);
+
+    @Query("""
+                SELECT new com.ra.base_spring_boot.dto.resp.RecordResponse(
+                   m.id,
+                   m.patient.fullName,
+                   up.fullName,
+                   m.department.name,
+                   m.text)
+                FROM MedicalRecord m
+                join m.doctor d
+                join d.user u
+                join u.profile up
+                WHERE m.id = :id
+                AND m.doctor.id = :doctorId
+            """)
+    Page<RecordResponse> findAllByPatientId(Long patientId, Pageable pageable);
 }

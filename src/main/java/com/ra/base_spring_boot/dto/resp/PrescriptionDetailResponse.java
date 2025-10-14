@@ -12,11 +12,9 @@ import lombok.NoArgsConstructor;
 public class PrescriptionDetailResponse {
     private Long id;
 
-    private Long prescriptionId;
+    private String drugCode;
 
-    private Long drugId;
     private String drugName;
-    private String drugCore;
 
     private String dosage;
 

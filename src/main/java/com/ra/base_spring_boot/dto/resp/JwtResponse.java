@@ -20,5 +20,6 @@ public class JwtResponse
     private final String type = "Bearer";
     @JsonIgnoreProperties({"roles","password"})
     private User user;
-    private Set<String> roles;
+//    private Set<String> roles;
+
 }

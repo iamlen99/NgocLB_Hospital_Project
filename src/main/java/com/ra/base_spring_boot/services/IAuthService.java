@@ -7,8 +7,6 @@ import com.ra.base_spring_boot.model.User;
 
 public interface IAuthService
 {
-    User getCurrentUser();
-
     void register(FormRegister formRegister);
 
     JwtResponse login(FormLogin formLogin);
