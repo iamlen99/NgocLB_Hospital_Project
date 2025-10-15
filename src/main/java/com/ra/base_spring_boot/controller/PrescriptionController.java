@@ -4,6 +4,7 @@ import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.PrescriptionDetailRequest;
 import com.ra.base_spring_boot.dto.req.PrescriptionRequest;
 import com.ra.base_spring_boot.services.IPrescriptionService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class PrescriptionController {
     private IPrescriptionService prescriptionService;
 
     @PostMapping
-    public ResponseEntity<?> addPrescription(@RequestBody PrescriptionRequest prescriptionRequest, @RequestParam(required = false) List<PrescriptionDetailRequest> prescriptionDetailRequests) {
+    public ResponseEntity<?> addPrescription(@Valid @RequestBody PrescriptionRequest prescriptionRequest, @RequestParam(required = false) List<PrescriptionDetailRequest> prescriptionDetailRequests) {
         return ResponseEntity.created(URI.create("/api/doctor/prescriptions")).body(
                 ResponseWrapper.builder()
                         .data(prescriptionService.createPrescription(prescriptionRequest, prescriptionDetailRequests))
@@ -64,7 +65,7 @@ public class PrescriptionController {
     }
 
     @PostMapping("/{id}/details")
-    public ResponseEntity<?> addDetail(@PathVariable Long id, @RequestBody PrescriptionDetailRequest prescriptionDetailRequest) {
+    public ResponseEntity<?> addDetail(@PathVariable Long id,@Valid @RequestBody PrescriptionDetailRequest prescriptionDetailRequest) {
         return ResponseEntity.created(URI.create("/api/doctor/prescriptions/{id}/details")).body(
                 ResponseWrapper.builder()
                         .code(200)

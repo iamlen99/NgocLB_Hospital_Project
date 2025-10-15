@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
 import lombok.*;
@@ -38,4 +39,9 @@ public class Drug extends BaseObject
 
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "medication_order_id")
+    @JsonIgnore
+    private MedicationOrder medicationOrder;
 }

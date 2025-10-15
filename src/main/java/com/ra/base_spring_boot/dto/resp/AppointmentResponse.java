@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 @Setter
 @Builder
 public class AppointmentResponse {
+    private Long id;
+
     private String doctorName;
 
     private String patientName;

@@ -26,4 +26,5 @@ public interface AppointmentService {
     void cancelAppointment(Long appointmentId);
 
     void changeAppointmentStatus(Long appointmentId, AppointmentStatus status);
+
 }

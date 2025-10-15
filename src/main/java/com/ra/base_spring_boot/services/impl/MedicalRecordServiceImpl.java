@@ -8,7 +8,9 @@ import com.ra.base_spring_boot.exception.HttpForbidden;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.model.MedicalRecord;
+
 import com.ra.base_spring_boot.model.User;
+import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import com.ra.base_spring_boot.repository.IMedicalRecordRepository;
@@ -44,9 +46,23 @@ public class MedicalRecordServiceImpl implements IMedicalRecordService {
         ));
     }
 
-    public MedicalRecord getById(Long id)
-    {
-        return medicalRecordRepository.findById(id).orElseThrow(() -> new HttpNotFound("Medical Record Not Found"));
+    public MedicalRecord getById(Long id) {
+        MedicalRecord medicalRecord = findById(id);
+        User currentUser = userService.getAuthenticatedUser().getUser();
+        boolean flag = true;
+        if (medicalRecord.getAccessibleUsers() == null) {
+            flag = false;
+        } else {
+            for (User user : medicalRecord.getAccessibleUsers()) {
+                if (currentUser.getUsername().equals(user.getUsername())) {
+                    break;
+                }
+            }
+        }
+        if (userRoleValidator.isAdmin(currentUser) || flag) {
+            return medicalRecordRepository.findById(id).orElseThrow(() -> new HttpNotFound("Medical Record Not Found"));
+        }
+        throw new HttpForbidden("User is not Admin or User don't have access to this record");
     }
 
     public MedicalRecord updateMedicalRecord(Long recordId, MedicalRecordAccessUpdate request)
@@ -54,17 +70,26 @@ public class MedicalRecordServiceImpl implements IMedicalRecordService {
         MedicalRecord medicalRecord = getById(recordId);
         if (request.getUserIdList() != null && !request.getUserIdList().isEmpty()) {
             List<User> users = userService.findAllByIds(request.getUserIdList());
-            if (medicalRecord.getUserList() == null) {
-                medicalRecord.setUserList(new ArrayList<>());
+            if (users.size() != request.getUserIdList().size()) {
+                throw new IllegalArgumentException("Some user IDs are invalid");
+            }
+            if (medicalRecord.getAccessibleUsers() == null) {
+                medicalRecord.setAccessibleUsers(new ArrayList<>());
             }
             for (User user : users) {
-                if (!medicalRecord.getUserList().contains(user)) {
-                    medicalRecord.getUserList().add(user);
+                if (!medicalRecord.getAccessibleUsers().contains(user)) {
+                    medicalRecord.getAccessibleUsers().add(user);
                 }
             }
         }
         if (request.getMedicalRecordStatus() != null) {
-            medicalRecord.setStatus(MedicalRecordStatus.valueOf(request.getMedicalRecordStatus().toUpperCase()));
+            try {
+                medicalRecord.setStatus(
+                        MedicalRecordStatus.valueOf(request.getMedicalRecordStatus().toUpperCase())
+                );
+            } catch (IllegalArgumentException e) {
+                throw new HttpBadRequest("Invalid medical record status");
+            }
         }
         return medicalRecordRepository.save(medicalRecord);
     }

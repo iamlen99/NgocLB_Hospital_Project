@@ -9,6 +9,7 @@ import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import com.ra.base_spring_boot.services.IMedicalRecordService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

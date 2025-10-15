@@ -28,7 +28,8 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     p.dateOfBirth,
                     p.gender,
                     p.address,
-                    p.phone
+                    p.phone,
+                    p.vitalSigns
                 )
                 FROM Patient p
                 JOIN Appointment a ON p.id = a.patient.id
@@ -54,7 +55,8 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     p.dateOfBirth,
                     p.gender,
                     p.address,
-                    p.phone
+                    p.phone,
+                    p.vitalSigns
                 )
                 FROM Patient p
                 JOIN Appointment a ON p = a.patient
@@ -73,23 +75,5 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
             """)
     Optional<Patient> findPatientByIdAndCurrentDoctorId(@Param("id") Long id, @Param("doctorId") Long doctorId);
 
-    @Query("""
-                SELECT new com.ra.base_spring_boot.dto.resp.PatientProfile (
-                p.patientCode,
-                p.fullName,
-                p.dateOfBirth,
-                p.gender,
-                p.address,
-                p.phone,
-                up.avatarUrl,
-                p.insuranceNumber,
-                p.emergencyContact)
-                FROM Patient p
-                LEFT JOIN p.user u
-                LEFT JOIN u.profile up
-                where p.id = :patientId
-            """)
-    Optional<PatientProfile> findPatientById(@Param("patientId") Long patientId);
-
-    boolean existsByInsuranceNumber(String insuranceNumber);
+    Patient findPatientByUser_id(Long id);
 }

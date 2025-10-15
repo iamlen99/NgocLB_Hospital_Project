@@ -39,4 +39,6 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long>
     UserRole findByUserIdAndRole(Long userId, Role role);
 
     Optional<UserRole> findByUserIdAndRole_RoleName(Long userId, RoleName roleRoleName);
+
+    UserRole findUserRoleByUser_Id(Long id);
 }

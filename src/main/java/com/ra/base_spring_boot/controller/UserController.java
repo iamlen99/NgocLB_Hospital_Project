@@ -65,7 +65,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> setUserStatus(@PathVariable Long id, @RequestBody Boolean status) {
+    public ResponseEntity<?> setUserStatus(@PathVariable Long id,@Valid @RequestBody Boolean status) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)

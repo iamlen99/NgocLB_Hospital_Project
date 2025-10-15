@@ -11,7 +11,8 @@ import com.ra.base_spring_boot.repository.UserRoleRepository;
 import com.ra.base_spring_boot.security.principle.MyUserDetails;
 import com.ra.base_spring_boot.services.IUserService;
 import com.ra.base_spring_boot.services.UserRoleService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.ra.base_spring_boot.services.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
@@ -19,25 +20,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class UserServiceImpl implements IUserService {
-    @Autowired
-    private IUserRepository userRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private UserRoleService userRoleService;
-
-    @Autowired
-    private UserRoleRepository userRoleRepository;
-
-    @Autowired
-    private IRoleRepository roleRepository;
+    private final IUserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRoleService userRoleService;
+    private final UserRoleRepository userRoleRepository;
+    private final IRoleRepository roleRepository;
 
 
     public User findById(Long id) {
@@ -49,7 +41,7 @@ public class UserServiceImpl implements IUserService {
     }
 
     public User create(UserRequest userRequest, Long roleId) {
-        if(findByUsername(userRequest.getUsername()) != null){
+        if (findByUsername(userRequest.getUsername()) != null) {
             throw new HttpConflict("Username already exists");
         }
         User newUser = User.builder()

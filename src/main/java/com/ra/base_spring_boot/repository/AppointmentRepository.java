@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
+                    a.id,
                     up.fullName,
                     a.patient.fullName,
                     a.appointmentDate,
@@ -28,6 +29,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
+                    a.id,
                     up.fullName,
                     a.patient.fullName,
                     a.appointmentDate,
@@ -43,6 +45,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
+                    a.id,
                     up.fullName,
                     a.patient.fullName,
                     a.appointmentDate,
@@ -58,4 +61,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     AppointmentResponse findAppointmentByIdAndCurrentDoctor(@Param("id") Long id, @Param("doctorId") Long doctorId);
 
     Long countByAppointmentDateBetween(LocalDateTime start, LocalDateTime end);
+
+    Page<Appointment> findAppointmentsByPatient_Id(Pageable pageable, Long id);
 }
