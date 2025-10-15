@@ -4,8 +4,8 @@ import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Role;
 import com.ra.base_spring_boot.model.constants.RoleName;
-import com.ra.base_spring_boot.repository.IRoleRepository;
-import com.ra.base_spring_boot.services.IRoleService;
+import com.ra.base_spring_boot.repository.RoleRepository;
+import com.ra.base_spring_boot.services.RoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,8 +13,8 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class RoleServiceImpl implements IRoleService {
-    private final IRoleRepository roleRepository;
+public class RoleServiceImpl implements RoleService {
+    private final RoleRepository roleRepository;
 
     @Override
     public Role findByRoleName(RoleName roleName) {

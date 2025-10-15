@@ -7,8 +7,7 @@ import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.model.Patient;
 import com.ra.base_spring_boot.model.constants.SideEffectSeverity;
 import com.ra.base_spring_boot.repository.*;
-import com.ra.base_spring_boot.services.DepartmentService;
-import com.ra.base_spring_boot.services.IDoctorService;
+import com.ra.base_spring_boot.services.DoctorService;
 import com.ra.base_spring_boot.services.NurseAlertService;
 import com.ra.base_spring_boot.services.PatientService;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class NurseAlertServiceImpl implements NurseAlertService {
     private final PatientService patientService;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
     private final AlertRepository alertRepository;
 
 

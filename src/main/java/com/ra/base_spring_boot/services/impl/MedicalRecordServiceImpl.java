@@ -10,13 +10,12 @@ import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.model.MedicalRecord;
 
 import com.ra.base_spring_boot.model.User;
-import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
-import com.ra.base_spring_boot.repository.IMedicalRecordRepository;
-import com.ra.base_spring_boot.services.IDoctorService;
-import com.ra.base_spring_boot.services.IMedicalRecordService;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.repository.MedicalRecordRepository;
+import com.ra.base_spring_boot.services.DoctorService;
+import com.ra.base_spring_boot.services.MedicalRecordService;
+import com.ra.base_spring_boot.services.UserService;
 import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,11 +28,11 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class MedicalRecordServiceImpl implements IMedicalRecordService {
-    private final IMedicalRecordRepository medicalRecordRepository;
-    private final IUserService userService;
+public class MedicalRecordServiceImpl implements MedicalRecordService {
+    private final MedicalRecordRepository medicalRecordRepository;
+    private final UserService userService;
     private final UserRoleValidator userRoleValidator;
-    private final IDoctorService  doctorService;
+    private final DoctorService doctorService;
 
 
     public Page<MedicalRecordResponse> listMedicalRecords(int page, int pageSize)
@@ -197,11 +196,11 @@ public class MedicalRecordServiceImpl implements IMedicalRecordService {
             throw new HttpBadRequest("Only OPEN records can be consulted");
         }
         Doctor doctor = doctorService.findById(request.getConsultDoctorId());
-        if (medicalRecord.getUserList() == null )
+        if (medicalRecord.getAccessibleUsers() == null )
         {
-            medicalRecord.setUserList(new ArrayList<>());
+            medicalRecord.setAccessibleUsers(new ArrayList<>());
         }
-        medicalRecord.getUserList().add(doctor.getUser());
+        medicalRecord.getAccessibleUsers().add(doctor.getUser());
         medicalRecord.setText(
                 (medicalRecord.getText() == null ? "" : medicalRecord.getText() + "\n") +
                 "Consultation note: " + request.getNote()

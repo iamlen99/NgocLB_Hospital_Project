@@ -23,7 +23,7 @@ public class NurseCareNoteServiceImpl implements NurseCareNoteService {
     private final PatientService patientService;
     private final VitalSignRepository vitalSignRepository;
     private final DepartmentService departmentService;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
     private final CareNoteRepository careNoteRepository;
     private final NurseVitalService nurseVitalService;
 

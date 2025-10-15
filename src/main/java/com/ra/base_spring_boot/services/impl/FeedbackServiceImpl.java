@@ -7,16 +7,15 @@ import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.repository.FeedbackRepository;
 import com.ra.base_spring_boot.services.AppointmentService;
 import com.ra.base_spring_boot.services.FeedbackService;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class FeedbackServiceImpl implements FeedbackService {
     private final FeedbackRepository feedbackRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final AppointmentService appointmentService;
 
     public Feedback create(FeedbackRequest feedbackRequest) {

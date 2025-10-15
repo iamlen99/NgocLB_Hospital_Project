@@ -12,8 +12,8 @@ import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.constants.AppointmentStatus;
 import com.ra.base_spring_boot.repository.AppointmentRepository;
 import com.ra.base_spring_boot.services.AppointmentService;
-import com.ra.base_spring_boot.services.IDoctorService;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.DoctorService;
+import com.ra.base_spring_boot.services.UserService;
 import com.ra.base_spring_boot.services.PatientService;
 import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
@@ -25,9 +25,9 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class AppointmentServiceImpl implements AppointmentService {
-    private final IUserService userService;
+    private final UserService userService;
     private final AppointmentRepository appointmentRepository;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
     private final PatientService patientService;
     private final UserRoleValidator userRoleValidator;
 

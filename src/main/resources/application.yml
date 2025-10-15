@@ -5,9 +5,10 @@ spring:
     url: jdbc:mysql://localhost:3306/base_core?createDatabaseIfNotExist=true
     username: root
     password: quxTNL43@
-  jooq:
-    sql-dialect: org.hibernate.dialect.MySQL8Dialect
+#  jooq:
+#    sql-dialect: org.hibernate.dialect.MySQL8Dialect
   jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl

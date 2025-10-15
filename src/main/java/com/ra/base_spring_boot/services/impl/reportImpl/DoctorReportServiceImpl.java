@@ -2,7 +2,7 @@ package com.ra.base_spring_boot.services.impl.reportImpl;
 
 import com.ra.base_spring_boot.dto.resp.DoctorReport;
 import com.ra.base_spring_boot.model.Doctor;
-import com.ra.base_spring_boot.repository.IDoctorRepository;
+import com.ra.base_spring_boot.repository.DoctorRepository;
 import com.ra.base_spring_boot.services.report.DoctorReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class DoctorReportServiceImpl implements DoctorReportService {
-    private final IDoctorRepository doctorRepository;
+    private final DoctorRepository doctorRepository;
 
     @Override
     public DoctorReport getDoctorReport() {

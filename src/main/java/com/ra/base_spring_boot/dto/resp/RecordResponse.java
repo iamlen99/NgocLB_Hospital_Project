@@ -1,6 +1,5 @@
 package com.ra.base_spring_boot.dto.resp;
 
-import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import lombok.*;
 
 @NoArgsConstructor

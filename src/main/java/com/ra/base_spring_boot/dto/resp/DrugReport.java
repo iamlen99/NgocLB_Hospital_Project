@@ -11,15 +11,27 @@ import java.util.Map;
 @Setter
 @Builder
 public class DrugReport {
-    private Long totalDrugs;
+        private Long totalDrugs;
 
-    private Long totalStockQuantity;
+        private Long totalStockQuantity;
 
-    private BigDecimal totalInventoryValue;
+        private BigDecimal totalInventoryValue;
 
-    private BigDecimal averageDrugPrice;
+        private BigDecimal averageDrugPrice;
 
-    private Long manufacturerCount;
+        private Long manufacturerCount;
+
+        public DrugReport(Number totalDrugs,
+                          Number totalStockQuantity,
+                          Number totalInventoryValue,
+                          Number averageDrugPrice,
+                          Number manufacturerCount) {
+                this.totalDrugs = totalDrugs.longValue();
+                this.totalStockQuantity = totalStockQuantity.longValue();
+                this.totalInventoryValue = BigDecimal.valueOf(totalInventoryValue.doubleValue());
+                this.averageDrugPrice = BigDecimal.valueOf(averageDrugPrice.doubleValue());
+                this.manufacturerCount = manufacturerCount.longValue();
+        }
 }
 
 

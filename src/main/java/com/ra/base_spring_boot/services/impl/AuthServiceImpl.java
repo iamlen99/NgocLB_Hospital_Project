@@ -9,44 +9,50 @@ import com.ra.base_spring_boot.model.Role;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.constants.Permission;
 import com.ra.base_spring_boot.model.constants.RoleName;
-import com.ra.base_spring_boot.repository.IUserRepository;
+import com.ra.base_spring_boot.repository.UserRepository;
 import com.ra.base_spring_boot.security.jwt.JwtProvider;
 import com.ra.base_spring_boot.security.principle.MyUserDetails;
-import com.ra.base_spring_boot.services.IAuthService;
-import com.ra.base_spring_boot.services.IRoleService;
+import com.ra.base_spring_boot.services.AuthService;
+import com.ra.base_spring_boot.services.RoleService;
 import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
-public class AuthServiceImpl implements IAuthService {
-    private final IRoleService roleService;
-    private final IUserRepository userRepository;
+public class AuthServiceImpl implements AuthService {
+    private final RoleService roleService;
+    private final UserRepository userRepository;
     private final UserRoleService userRoleService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtProvider jwtProvider;
 
     @Override
-    public void register(FormRegister formRegister) {
+    public User register(FormRegister formRegister) {
         Role role = roleService.findByRoleName(RoleName.ROLE_PATIENT);
         User user = User.builder()
                 .username(formRegister.getUsername())
                 .password(passwordEncoder.encode(formRegister.getPassword()))
                 .status(true)
                 .build();
-        userRepository.save(user);
+
+        User userToSave =  userRepository.save(user);
+
         UserRoleRequest request = new UserRoleRequest();
         request.setUserName(formRegister.getUsername());
         request.setRoleName(role.getRoleName());
         request.setPermission(Permission.VIEW_MEDICAL_RECORD);
         userRoleService.assignRoleWithPermission(request);
+        return userToSave;
     }
 
     @Override
@@ -68,6 +74,7 @@ public class AuthServiceImpl implements IAuthService {
                 .accessToken(jwtProvider.generateToken(userDetails.getUsername()))
                 .user(userDetails.getUser())
 //                .roles(userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet()))
+                .userRoles(userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet()))
                 .build();
     }
 }

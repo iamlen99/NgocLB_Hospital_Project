@@ -12,7 +12,7 @@ public interface DrugRepository extends JpaRepository<Drug, Long> {
         select new com.ra.base_spring_boot.dto.resp.DrugReport(
             count(d.id),
             sum(d.stockQuantity),
-            sum(function('ROUND', d.stockQuantity * d.price, 2) ),
+            sum(d.stockQuantity * d.price + 0.0),
             avg(d.price),
             count(distinct d.manufacturer)
         )

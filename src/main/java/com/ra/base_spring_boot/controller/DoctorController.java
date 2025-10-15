@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DoctorRequest;
 import com.ra.base_spring_boot.dto.resp.DoctorResponse;
-import com.ra.base_spring_boot.services.IDoctorService;
+import com.ra.base_spring_boot.services.DoctorService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -17,7 +17,7 @@ import java.net.URI;
 @RequestMapping("/api/admin/staff")
 public class DoctorController {
     @Autowired
-    private IDoctorService doctorService;
+    private DoctorService doctorService;
 
     @GetMapping
     public ResponseEntity<?> listAllDoctors(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int pageSize) {

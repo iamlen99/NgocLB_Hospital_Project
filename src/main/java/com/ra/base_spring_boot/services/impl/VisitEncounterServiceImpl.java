@@ -5,16 +5,16 @@ import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.repository.VisitEncounterRepository;
-import com.ra.base_spring_boot.services.IMedicalRecordService;
-import com.ra.base_spring_boot.services.IVisitEncounterService;
+import com.ra.base_spring_boot.services.MedicalRecordService;
+import com.ra.base_spring_boot.services.VisitEncounterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
 @Service
-public class VisitEncounterServiceImpl implements IVisitEncounterService {
+public class VisitEncounterServiceImpl implements VisitEncounterService {
     private final VisitEncounterRepository visitEncounterRepository;
-    private final IMedicalRecordService medicalRecordService;
+    private final MedicalRecordService medicalRecordService;
 
     public VisitEncounter findById(Long id) {
         return visitEncounterRepository.findById(id).orElseThrow(() -> new HttpNotFound("Can't find VisitEncounter with id:" + id));

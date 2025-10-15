@@ -2,14 +2,11 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.ConsultRequest;
-import com.ra.base_spring_boot.dto.req.MedicalRecordRequest;
 import com.ra.base_spring_boot.dto.req.ReferralRequest;
 import com.ra.base_spring_boot.dto.req.VisitEncounterRequest;
-import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
-import com.ra.base_spring_boot.services.IMedicalRecordService;
-import jakarta.validation.Valid;
+import com.ra.base_spring_boot.services.MedicalRecordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +18,7 @@ import java.net.URI;
 @RequestMapping("/api/doctor/medical-records")
 @RequiredArgsConstructor
 public class DoctorMedicalRecordController {
-    private final IMedicalRecordService medicalRecordService;
+    private final MedicalRecordService medicalRecordService;
 
     @GetMapping
     public ResponseEntity<?> handleGetAllMedicalRecords(

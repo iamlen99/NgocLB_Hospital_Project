@@ -23,10 +23,10 @@ public class Appointment extends BaseObject {
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "appointment_date")
     private LocalDateTime appointmentDate;
 
+    @Enumerated(EnumType.STRING)
     private AppointmentStatus status;
 
     private String note;

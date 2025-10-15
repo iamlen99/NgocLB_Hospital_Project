@@ -1,10 +1,7 @@
 package com.ra.base_spring_boot.dto.resp;
 
-import com.ra.base_spring_boot.model.VitalSign;
 import lombok.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,8 +20,6 @@ public class PatientResponse {
     private String address;
 
     private String phone;
-
-    private List<VitalSign> vitalSigns;
 }
 
 

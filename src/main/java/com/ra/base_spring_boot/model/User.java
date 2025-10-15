@@ -5,6 +5,9 @@ import com.ra.base_spring_boot.model.base.BaseObject;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "users")
 @NoArgsConstructor
@@ -23,9 +26,14 @@ public class User extends BaseObject
 
     private Boolean status;
 
+    @JsonIgnore
     @OneToOne(
             mappedBy = "user",
             cascade = CascadeType.ALL,
             optional = false)
     private UserProfile profile;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Set<UserRole> userRoles = new HashSet<>();
 }

@@ -6,7 +6,7 @@ import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Notification;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.repository.NotificationRepository;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.UserService;
 import com.ra.base_spring_boot.services.NotificationService;
 import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final UserRoleValidator userRoleValidator;
 
     @Override

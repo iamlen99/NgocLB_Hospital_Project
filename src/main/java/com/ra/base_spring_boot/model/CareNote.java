@@ -26,7 +26,7 @@ public class CareNote extends BaseObject {
     @JoinColumn(name = "department_id")
     private Department department;
 
-    @OneToMany(mappedBy = "care_note_id", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "careNote", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<VitalSign> vitalSigns;
 
     private String note;

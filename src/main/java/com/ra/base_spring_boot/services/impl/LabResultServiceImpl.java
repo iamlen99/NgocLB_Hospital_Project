@@ -10,9 +10,7 @@ import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.model.LabRequest;
 import com.ra.base_spring_boot.model.LabResult;
 import com.ra.base_spring_boot.model.User;
-import com.ra.base_spring_boot.repository.LabRequestRepository;
 import com.ra.base_spring_boot.repository.LabResultRepository;
-import com.ra.base_spring_boot.repository.LabTestRepository;
 import com.ra.base_spring_boot.services.*;
 import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
@@ -29,9 +27,9 @@ import java.util.List;
 public class LabResultServiceImpl implements LabResultService {
     private final LabResultRepository labResultRepository;
     private final LabRequestService labRequestService;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
     private final CloudinaryService cloudinaryService;
-    private final IUserService userService;
+    private final UserService userService;
     private final UserRoleValidator userRoleValidator;
 
     @Override

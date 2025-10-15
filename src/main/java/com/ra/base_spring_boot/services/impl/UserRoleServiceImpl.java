@@ -9,10 +9,10 @@ import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.model.UserRoleId;
 import com.ra.base_spring_boot.model.constants.Permission;
 import com.ra.base_spring_boot.model.constants.RoleName;
-import com.ra.base_spring_boot.repository.IUserRepository;
+import com.ra.base_spring_boot.repository.UserRepository;
 import com.ra.base_spring_boot.repository.UserRoleRepository;
-import com.ra.base_spring_boot.services.IRoleService;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.RoleService;
+import com.ra.base_spring_boot.services.UserService;
 import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,9 +23,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserRoleServiceImpl implements UserRoleService {
-    private final IUserRepository userRepository;
-    private final IUserService userService;
-    private final IRoleService roleService;
+    private final UserService userService;
+    private final RoleService roleService;
     private final UserRoleRepository userRoleRepository;
 
 

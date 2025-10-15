@@ -12,9 +12,10 @@ import com.ra.base_spring_boot.file_storage.CloudinaryService;
 import com.ra.base_spring_boot.model.Patient;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.UserProfile;
+import com.ra.base_spring_boot.model.constants.AppointmentStatus;
 import com.ra.base_spring_boot.repository.PatientRepository;
 import com.ra.base_spring_boot.repository.UserProfileRepository;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.UserService;
 import com.ra.base_spring_boot.services.PatientService;
 import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,7 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class PatientServiceImpl implements PatientService {
-    private final IUserService userService;
+    private final UserService userService;
     private final PatientRepository patientRepository;
     private final UserRoleValidator userRoleValidator;
     private final UserProfileRepository userProfileRepository;
@@ -52,7 +53,7 @@ public class PatientServiceImpl implements PatientService {
 
     public Page<PatientResponse> findAllByDepartmentId(Long departmentId, int page, int size) {
         Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
-        return patientRepository.findAllPatientsByDepartmentId(departmentId, pageable);
+        return patientRepository.findAllPatientsByDepartmentId(departmentId, AppointmentStatus.CONFIRMED,pageable);
     }
 
     @Override

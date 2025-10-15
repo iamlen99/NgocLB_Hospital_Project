@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DoctorEvaluationRequest;
 import com.ra.base_spring_boot.dto.req.WeeklyScheduleUpdate;
-import com.ra.base_spring_boot.services.IDoctorManagementService;
+import com.ra.base_spring_boot.services.DoctorManagementService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,7 +16,7 @@ import java.net.URI;
 @RequestMapping("/api/manager/staff")
 public class DoctorManagementController {
     @Autowired
-    private IDoctorManagementService doctorManagementService;
+    private DoctorManagementService doctorManagementService;
 
     @GetMapping("/department/{departmentId}")
     public ResponseEntity<?> getDoctor(@PathVariable Long departmentId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
