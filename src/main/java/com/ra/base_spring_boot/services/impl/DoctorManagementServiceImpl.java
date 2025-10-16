@@ -12,8 +12,8 @@ import com.ra.base_spring_boot.model.DoctorEvaluation;
 import com.ra.base_spring_boot.model.UserRole;
 import com.ra.base_spring_boot.model.WorkSchedule;
 import com.ra.base_spring_boot.repository.*;
-import com.ra.base_spring_boot.services.IDoctorManagementService;
-import com.ra.base_spring_boot.services.IDoctorService;
+import com.ra.base_spring_boot.services.DoctorManagementService;
+import com.ra.base_spring_boot.services.DoctorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,12 +24,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DoctorManagementServiceImpl implements IDoctorManagementService {
-    private final IWorkScheduleRepository workScheduleRepository;
-    private final IDoctorEvaluationRepository doctorEvaluationRepository;
-    private final IDoctorRepository doctorRepository;
+public class DoctorManagementServiceImpl implements DoctorManagementService {
+    private final WorkScheduleRepository workScheduleRepository;
+    private final DoctorEvaluationRepository doctorEvaluationRepository;
+    private final DoctorRepository doctorRepository;
     private final UserRoleRepository userRoleRepository;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
 
     public Page<DoctorResponse> findAllDoctorsWithDepartment(int page, int size, Long departmentId) {
         return doctorRepository.findDoctorsByDepartment_Id(PageRequest.of(page, size), departmentId)

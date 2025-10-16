@@ -17,11 +17,11 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LabRequestServiceImpl implements LabRequestService {
     private final LabRequestRepository labRequestRepository;
-    private final IVisitEncounterService visitEncounterService;
+    private final VisitEncounterService visitEncounterService;
     private final LabTestService labTestService;
-    private final IUserService userService;
+    private final UserService userService;
     private final UserRoleValidator userRoleValidator;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
 
     @Override
     public LabRequest findById(Long id) {

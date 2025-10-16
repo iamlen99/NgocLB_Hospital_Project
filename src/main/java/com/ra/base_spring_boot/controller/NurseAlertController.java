@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/nurse/vitals")
+@RequestMapping("/api/nurse/alerts")
 public class NurseAlertController {
     @Autowired
     private NurseAlertService nurseAlertService;

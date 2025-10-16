@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
-import com.ra.base_spring_boot.services.IPrescriptionService;
+import com.ra.base_spring_boot.services.PrescriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/patient/prescriptions")
 @RequiredArgsConstructor
 public class PatientPrescriptionController {
-    private final IPrescriptionService prescriptionService;
+    private final PrescriptionService prescriptionService;
 
     @GetMapping
     public ResponseEntity<?> handleFindPrescriptionsByCurrentPatient(

@@ -31,7 +31,7 @@ public class Drug extends BaseObject
     @Column(name = "stock_quantity", columnDefinition = "INT CHECK (stock_quantity >= 0)")
     private int stockQuantity;
 
-    @Column(columnDefinition = "DECIMAL(12,2) DOUBLE CHECK (price > 0)")
+    @Column(columnDefinition = "DECIMAL(12,2) CHECK (price > 0)")
     private BigDecimal price;
 
     @Column(length = 200)

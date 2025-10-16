@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
-import com.ra.base_spring_boot.services.IMedicalRecordService;
+import com.ra.base_spring_boot.services.MedicalRecordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/patient/medical-records")
 @RequiredArgsConstructor
 public class PatientMedicalRecordController {
-    private final IMedicalRecordService medicalRecordService;
+    private final MedicalRecordService medicalRecordService;
 
     @GetMapping
     public ResponseEntity<?> handleFindByCurrentPatient(

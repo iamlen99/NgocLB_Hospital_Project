@@ -10,7 +10,7 @@ import com.ra.base_spring_boot.model.Payment;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.repository.InvoiceRepository;
 import com.ra.base_spring_boot.repository.PaymentRepository;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.UserService;
 
 import com.ra.base_spring_boot.services.PatientInvoiceService;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class PatientInvoiceServiceImpl implements PatientInvoiceService {
     private final InvoiceRepository invoiceRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final PaymentRepository paymentRepository;
 
     public Page<InvoiceResponse> findAllByPatientId(int page, int size) {

@@ -43,7 +43,7 @@ public class SecurityConfig
                 .cors(cf -> cf.configurationSource(request ->
                 {
                     CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of("http://localhost:5173")); // phụ thuộc vào port clients
+                    config.setAllowedOrigins(List.of("http://localhost:8080")); // phụ thuộc vào port clients
                     config.setAllowedMethods(List.of("*"));
                     config.setAllowCredentials(true);
                     config.setAllowedHeaders(List.of("*"));
@@ -53,9 +53,27 @@ public class SecurityConfig
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(
                         url -> url
-                                .requestMatchers("/api/v1/admin/**").hasAuthority(RoleName.ROLE_ADMIN.toString())
-//                                .requestMatchers("/api/v1/user/**").hasAuthority(RoleName.ROLE_USER.toString())
-                                .anyRequest().permitAll()
+                                .requestMatchers("/api/admin/**")
+                                .hasAuthority(RoleName.ROLE_ADMIN.toString())
+
+                                .requestMatchers("/api/manager/**")
+                                .hasAuthority(RoleName.ROLE_MANAGER.toString())
+
+                                .requestMatchers("/api/doctor/**")
+                                .hasAuthority(RoleName.ROLE_DOCTOR.toString())
+
+                                .requestMatchers("/api/nurse/**")
+                                .hasAuthority(RoleName.ROLE_NURSE.toString())
+
+                                .requestMatchers("/api/patient/**")
+                                .hasAuthority(RoleName.ROLE_PATIENT.toString())
+
+                                .requestMatchers(
+                                        "/api/auth/**",
+                                        "/api/public/**"
+                                ).permitAll()
+
+                                .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -22,9 +22,9 @@ public class NurseVitalServiceImpl implements NurseVitalService {
     private final PatientRepository patientRepository;
     private final PatientService patientService;
     private final DepartmentService departmentService;
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
     private final CareNoteRepository careNoteRepository;
-    private final NurseCareNoteService nurseCareNoteService;
+
 
 
     public VitalSign findVitalSignById(Long vitalSignId) {
@@ -54,7 +54,7 @@ public class NurseVitalServiceImpl implements NurseVitalService {
         patient.getVitalSigns().add(vitalSign);
         patientRepository.save(patient);
         if (careNoteId != null) {
-            CareNote careNote = nurseCareNoteService.findCareNoteById(careNoteId);
+            CareNote careNote = careNoteRepository.findById(careNoteId).orElseThrow(() -> new HttpBadRequest("CareNote Not Found"));
             careNote.setVitalSigns(patient.getVitalSigns());
             careNoteRepository.save(careNote);
         }

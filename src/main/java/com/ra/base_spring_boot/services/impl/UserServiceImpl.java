@@ -5,13 +5,12 @@ import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.UserRole;
-import com.ra.base_spring_boot.repository.IRoleRepository;
-import com.ra.base_spring_boot.repository.IUserRepository;
+import com.ra.base_spring_boot.repository.RoleRepository;
+import com.ra.base_spring_boot.repository.UserRepository;
 import com.ra.base_spring_boot.repository.UserRoleRepository;
 import com.ra.base_spring_boot.security.principle.MyUserDetails;
-import com.ra.base_spring_boot.services.IUserService;
-import com.ra.base_spring_boot.services.UserRoleService;
 import com.ra.base_spring_boot.services.UserService;
+import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,13 +23,9 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Service
-public class UserServiceImpl implements IUserService {
-    private final IUserRepository userRepository;
+public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final UserRoleService userRoleService;
-    private final UserRoleRepository userRoleRepository;
-    private final IRoleRepository roleRepository;
-
 
     public User findById(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new HttpNotFound("Can't find User with id: " + id));
@@ -40,7 +35,7 @@ public class UserServiceImpl implements IUserService {
         return userRepository.findByUsername(username).orElseThrow(() -> new HttpNotFound("Can't find User with username: " + username));
     }
 
-    public User create(UserRequest userRequest, Long roleId) {
+    public User create(UserRequest userRequest) {
         if (findByUsername(userRequest.getUsername()) != null) {
             throw new HttpConflict("Username already exists");
         }
@@ -49,14 +44,7 @@ public class UserServiceImpl implements IUserService {
                 .password(passwordEncoder.encode(userRequest.getPassword()))
                 .status(true)
                 .build();
-        User userSaved = userRepository.save(newUser);
-        if (roleId != null) {
-            UserRole newUserRole = new UserRole();
-            newUserRole.setUser(userSaved);
-            newUserRole.setRole(roleRepository.findById(roleId).orElseThrow(() -> new HttpNotFound("Role not found")));
-            userRoleRepository.save(newUserRole);
-        }
-        return userSaved;
+        return userRepository.save(newUser);
     }
 
     public Page<UserRequest> findAll(int page, int size) {
@@ -69,23 +57,11 @@ public class UserServiceImpl implements IUserService {
                 ;
     }
 
-    public User update(UserRequest userRequest, Long id, Long roleId) {
+    public User update(UserRequest userRequest, Long id) {
         User userUpdate = findById(id);
         userUpdate.setPassword(passwordEncoder.encode(userRequest.getPassword()));
         userUpdate.setStatus(userRequest.getStatus());
-        User userSaved = userRepository.save(userUpdate);
-        if (roleId != null) {
-            UserRole userRole = userRoleService.findByUserAndRole(userSaved.getId(), roleId);
-            if (userRole == null) {
-                UserRole newUserRole = new UserRole();
-                newUserRole.setUser(userSaved);
-                newUserRole.setRole(roleRepository.findById(roleId).orElseThrow(() -> new HttpNotFound("Role not found")));
-                userRoleRepository.save(newUserRole);
-            } else {
-                userRoleRepository.save(userRole);
-            }
-        }
-        return userSaved;
+        return userRepository.save(userUpdate);
     }
 
     public void delete(Long id) {

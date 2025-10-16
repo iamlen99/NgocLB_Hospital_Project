@@ -14,11 +14,11 @@ import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
 @Service
-public class DoctorServiceImpl implements IDoctorService {
-    private final IDoctorRepository doctorRepository;
-    private final IDepartmentService departmentService;
-    private final IUserService userService;
-    private final IRoleRepository roleRepository;
+public class DoctorServiceImpl implements DoctorService {
+    private final DoctorRepository doctorRepository;
+    private final DepartmentService departmentService;
+    private final UserService userService;
+    private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
     private final UserRoleService userRoleService;
 

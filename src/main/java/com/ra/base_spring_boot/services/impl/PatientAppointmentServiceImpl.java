@@ -8,9 +8,7 @@ import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.*;
 import com.ra.base_spring_boot.model.constants.AppointmentStatus;
 import com.ra.base_spring_boot.repository.AppointmentRepository;
-import com.ra.base_spring_boot.repository.IDoctorRepository;
 import com.ra.base_spring_boot.repository.PatientRepository;
-import com.ra.base_spring_boot.repository.UserRoleRepository;
 import com.ra.base_spring_boot.services.*;
 import com.ra.base_spring_boot.validation.UserRoleValidator;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +21,10 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 @Service
 public class PatientAppointmentServiceImpl implements PatientAppointmentService {
-    private final IDoctorService doctorService;
+    private final DoctorService doctorService;
     private final PatientService patientService;
     private final AppointmentRepository appointmentRepository;
-    private final IUserService userService;
+    private final UserService userService;
     private final PatientRepository patientRepository;
     private final AppointmentService appointmentService;
     private final UserRoleValidator userRoleValidator;

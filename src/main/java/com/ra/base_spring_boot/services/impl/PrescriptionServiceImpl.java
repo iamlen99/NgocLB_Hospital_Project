@@ -22,13 +22,13 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @Service
-public class PrescriptionServiceImpl implements IPrescriptionService {
+public class PrescriptionServiceImpl implements PrescriptionService {
     private final PrescriptionRepository prescriptionRepository;
     private final PrescriptionDetailRepository prescriptionDetailRepository;
-    private final IDoctorService doctorService;
-    private final IVisitEncounterService visitEncounterService;
+    private final DoctorService doctorService;
+    private final VisitEncounterService visitEncounterService;
     private final DrugService drugService;
-    private final IUserService userService;
+    private final UserService userService;
     private final UserRoleValidator userRoleValidator;
 
     public Prescription findPrescriptionById(Long id) {

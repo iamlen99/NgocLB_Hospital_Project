@@ -6,7 +6,7 @@ import com.ra.base_spring_boot.model.SupportTicket;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.constants.SupportStatus;
 import com.ra.base_spring_boot.repository.SupportTicketRepository;
-import com.ra.base_spring_boot.services.IUserService;
+import com.ra.base_spring_boot.services.UserService;
 import com.ra.base_spring_boot.services.SupportTicketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class SupportTicketServiceImpl implements SupportTicketService {
     private final SupportTicketRepository supportTicketRepository;
-    private final IUserService iUserService;
+    private final UserService iUserService;
 
     public SupportTicketResponse create(SupportTicketRequest supportTicketRequest) {
         User supportTicketRequestUser = iUserService.getAuthenticatedUser().getUser();

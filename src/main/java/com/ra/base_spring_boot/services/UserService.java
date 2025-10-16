@@ -2,18 +2,19 @@ package com.ra.base_spring_boot.services;
 
 import com.ra.base_spring_boot.dto.req.UserRequest;
 import com.ra.base_spring_boot.model.User;
+import com.ra.base_spring_boot.security.principle.MyUserDetails;
 import org.springframework.data.domain.Page;
+
+import java.util.List;
 
 public interface UserService {
     User findById(Long id);
-
-    Page<User> getAllUsers(int page, int size);
-
-    void addUser(UserRequest userRequest);
-
-    void updateUser(Long id, UserRequest userRequest);
-
-    void deleteUser(Long id);
-
-    void changeStatus(Long id, Boolean status);
+    User create(UserRequest userRequest);
+    Page<UserRequest> findAll(int page, int size);
+    User findByUsername(String username);
+    User update(UserRequest userRequest, Long id);
+    void delete(Long id);
+    MyUserDetails getAuthenticatedUser();
+    User updateStatus(Long id, Boolean status);
+    List<User> findAllByIds(List<Long> ids);
 }

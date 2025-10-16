@@ -41,7 +41,7 @@ public class NurseCareNoteController {
         );
     }
 
-    @PatchMapping("/{careNoteId}")
+    @PatchMapping("vital/{careNoteId}")
     public ResponseEntity<?> deleteVitalCareNote(@PathVariable Long careNoteId, @RequestParam List<Long> vitalSignIds) {
         nurseCareNoteService.deleteVitalCareNote(careNoteId, vitalSignIds);
         return ResponseEntity.ok().body(

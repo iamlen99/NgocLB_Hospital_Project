@@ -31,7 +31,7 @@ public class MedicationOrder extends BaseObject {
     @JoinColumn(name = "nurse_user_id")
     private Doctor nurse;
 
-    @OneToMany(mappedBy = "medical_order_id", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "medicationOrder", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Drug> drugList;
 
     @Enumerated(EnumType.STRING)

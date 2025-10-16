@@ -25,7 +25,7 @@ public class Notification extends BaseObject
 
     private String type;
 
-    private boolean read;
+    private boolean isRead;
 
     private LocalDateTime createdAt;
 }

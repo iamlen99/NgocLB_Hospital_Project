@@ -21,22 +21,34 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
             """)
     Long countPatientsThisMonth();
 
-    @Query("""
-                SELECT DISTINCT new com.ra.base_spring_boot.dto.resp.PatientResponse(
-                    p.patientCode,
-                    p.fullName,
-                    p.dateOfBirth,
-                    p.gender,
-                    p.address,
-                    p.phone,
-                    p.vitalSigns
-                )
-                FROM Patient p
-                JOIN Appointment a ON p.id = a.patient.id
-                WHERE a.doctor.department.id = :departmentId
-                AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
-            """)
-    Page<PatientResponse> findAllPatientsByDepartmentId(@Param("departmentId") Long departmentId, Pageable pageable);
+    @Query(
+            value = """
+        SELECT DISTINCT new com.ra.base_spring_boot.dto.resp.PatientResponse(
+            p.patientCode,
+            p.fullName,
+            p.dateOfBirth,
+            p.gender,
+            p.address,
+            p.phone
+        )
+        FROM Appointment a
+        JOIN a.patient p
+        WHERE a.doctor.department.id = :departmentId
+        AND a.status = :status
+    """,
+            countQuery = """
+        SELECT COUNT(DISTINCT p.id)
+        FROM Patient p
+        JOIN Appointment a ON a.patient = p
+        WHERE a.doctor.department.id = :departmentId
+        AND a.status = :status
+    """
+    )
+    Page<PatientResponse> findAllPatientsByDepartmentId(
+            @Param("departmentId") Long departmentId,
+            @Param("status") com.ra.base_spring_boot.model.constants.AppointmentStatus status,
+            Pageable pageable
+    );
 
     @Query("""
                 SELECT DISTINCT p
@@ -55,8 +67,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     p.dateOfBirth,
                     p.gender,
                     p.address,
-                    p.phone,
-                    p.vitalSigns
+                    p.phone
                 )
                 FROM Patient p
                 JOIN Appointment a ON p = a.patient
@@ -74,6 +85,27 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                     AND a.status = com.ra.base_spring_boot.model.constants.AppointmentStatus.CONFIRMED
             """)
     Optional<Patient> findPatientByIdAndCurrentDoctorId(@Param("id") Long id, @Param("doctorId") Long doctorId);
+
+
+    @Query("""
+                SELECT new com.ra.base_spring_boot.dto.resp.PatientProfile (
+                p.patientCode,
+                p.fullName,
+                p.dateOfBirth,
+                p.gender,
+                p.address,
+                p.phone,
+                up.avatarUrl,
+                p.insuranceNumber,
+                p.emergencyContact)
+                FROM Patient p
+                LEFT JOIN p.user u
+                LEFT JOIN u.profile up
+                where p.id = :patientId
+            """)
+    Optional<PatientProfile> findPatientById(@Param("patientId") Long patientId);
+
+    boolean existsByInsuranceNumber(String insuranceNumber);
 
     Patient findPatientByUser_id(Long id);
 }

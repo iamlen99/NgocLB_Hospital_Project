@@ -46,5 +46,6 @@ public class MedicalRecord extends BaseObject {
     )
     private List<User> accessibleUsers = new ArrayList<>();
 
+    @OneToMany(mappedBy = "medicalRecord", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<VisitEncounter> encounters = new ArrayList<>();
 }
