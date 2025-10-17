@@ -26,8 +26,9 @@ public class AccessDenied implements AccessDeniedHandler
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(403);
         Map<String, Object> errors = new HashMap<>();
+        errors.put("status", "FORBIDDEN");
         errors.put("code", 403);
-        errors.put("error", accessDeniedException.getMessage());
+        errors.put("data", accessDeniedException.getMessage());
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.writeValue(response.getOutputStream(), errors);
     }

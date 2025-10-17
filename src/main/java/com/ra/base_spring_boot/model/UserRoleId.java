@@ -16,7 +16,6 @@ import java.io.Serializable;
 public class UserRoleId implements Serializable {
     private Long userId;
     private Long roleId;
-    @Enumerated(EnumType.STRING)
-    private Permission permission;
+    private String permission;
 }
 

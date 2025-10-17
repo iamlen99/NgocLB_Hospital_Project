@@ -5,6 +5,7 @@ import com.ra.base_spring_boot.dto.req.FormRegister;
 import com.ra.base_spring_boot.dto.req.UserRoleRequest;
 import com.ra.base_spring_boot.dto.resp.JwtResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
+import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.model.Role;
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.constants.Permission;
@@ -39,10 +40,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public User register(FormRegister formRegister) {
         Role role = roleService.findByRoleName(RoleName.ROLE_PATIENT);
-        User userExist = userRepository.findUserByUsername(formRegister.getUsername());
-        if(userExist != null){
-            throw new HttpBadRequest("User name is exist");
+        if(userRepository.existsByUsername(formRegister.getUsername())) {
+            throw new HttpConflict("This username is already taken!");
         }
+
         User user = User.builder()
                 .username(formRegister.getUsername())
                 .password(passwordEncoder.encode(formRegister.getPassword()))
@@ -54,7 +55,7 @@ public class AuthServiceImpl implements AuthService {
         UserRoleRequest request = new UserRoleRequest();
         request.setUserName(formRegister.getUsername());
         request.setRoleName(role.getRoleName());
-        request.setPermission(Permission.VIEW_MEDICAL_RECORD);
+        request.setPermission(Permission.VIEW_MEDICAL_RECORD.name());
         userRoleService.assignRoleWithPermission(request);
         return userToSave;
     }

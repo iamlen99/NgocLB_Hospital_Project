@@ -21,5 +21,5 @@ public class DoctorRequest {
     private String departmentName;
     private String specialization;
     private String licenseNumber;
-    private RoleName roleName;
+    private String roleName;
 }

@@ -1,6 +1,5 @@
 package com.ra.base_spring_boot.model;
 
-import com.ra.base_spring_boot.model.constants.Permission;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -26,7 +25,6 @@ public class UserRole
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "permission", nullable = false, insertable = false, updatable = false)
-    private Permission permission;
+    @Column(nullable = false, unique = true, insertable=false, updatable=false)
+    private String permission;
 }

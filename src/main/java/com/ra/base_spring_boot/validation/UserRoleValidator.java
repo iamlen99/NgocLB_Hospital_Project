@@ -15,17 +15,17 @@ public class UserRoleValidator {
     private final UserRoleRepository userRoleRepository;
 
     public boolean isAdmin(User user) {
-        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_ADMIN);
+        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_ADMIN.name());
         return userRole.isPresent();
     }
 
     public boolean isDoctor(User user) {
-        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_DOCTOR);
+        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_DOCTOR.name());
         return userRole.isPresent();
     }
 
     public boolean isPatient(User user) {
-        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_PATIENT);
+        Optional<UserRole> userRole = userRoleRepository.findByUserIdAndRole_RoleName(user.getId(), RoleName.ROLE_PATIENT.name());
         return userRole.isPresent();
     }
 }
