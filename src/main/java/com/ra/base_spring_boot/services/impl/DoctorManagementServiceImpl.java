@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.services.impl;
 import com.ra.base_spring_boot.dto.req.DoctorEvaluationRequest;
 import com.ra.base_spring_boot.dto.req.DoctorRequest;
 import com.ra.base_spring_boot.dto.req.WeeklyScheduleUpdate;
+import com.ra.base_spring_boot.dto.resp.DoctorEvaluationResponse;
 import com.ra.base_spring_boot.dto.resp.DoctorResponse;
 import com.ra.base_spring_boot.dto.resp.ScheduleItem;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
@@ -63,6 +64,7 @@ public class DoctorManagementServiceImpl implements DoctorManagementService {
                 .orElseThrow(() -> new HttpNotFound("UserRole for doctor with id " + doctorId + " not found!"));
         DoctorRequest doctorRequest = new DoctorRequest();
         doctorRequest.setId(doctor.getId());
+        doctorRequest.setDoctorName(doctor.getUser().getUsername());
         doctorRequest.setDepartmentId(doctor.getDepartment().getId());
         doctorRequest.setDepartmentName(doctor.getDepartment().getName());
         doctorRequest.setSpecialization(doctor.getSpecialization());
@@ -82,13 +84,14 @@ public class DoctorManagementServiceImpl implements DoctorManagementService {
             WorkSchedule workSchedule = new WorkSchedule();
             workSchedule.setDoctor(doctor);
             workSchedule.setDate(scheduleItem.getDate());
-            workSchedule.setShift(weeklyScheduleUpdate.getShift());
+            workSchedule.setShift(scheduleItem.getShift());
             workScheduleRepository.save(workSchedule);
+            scheduleItemList.add(scheduleItem);
         }
         return scheduleItemList;
     }
 
-    public DoctorEvaluation createEvaluation(Long doctorId, DoctorEvaluationRequest doctorEvaluationRequest, Long departmentId) {
+    public DoctorEvaluationResponse createEvaluation(Long doctorId, DoctorEvaluationRequest doctorEvaluationRequest, Long departmentId) {
         Doctor doctor = doctorService.findById(doctorId);
         if (!doctor.getDepartment().getId().equals(departmentId)) {
             throw new HttpBadRequest("Doctor Id does not belong to Department");
@@ -100,7 +103,16 @@ public class DoctorManagementServiceImpl implements DoctorManagementService {
                 .punctuality(doctorEvaluationRequest.getPunctuality())
                 .workQuality(doctorEvaluationRequest.getWorkQuality())
                 .build();
-        return doctorEvaluationRepository.save(doctorEvaluation);
+         doctorEvaluationRepository.save(doctorEvaluation);
+        DoctorEvaluationResponse doctorEvaluationResponse = DoctorEvaluationResponse.builder()
+                .doctorId(doctor.getId())
+                .doctorName(doctor.getUser().getUsername())
+                .attitude(doctorEvaluationRequest.getAttitude())
+                .comment(doctorEvaluationRequest.getComment())
+                .punctuality(doctorEvaluationRequest.getPunctuality())
+                .workQuality(doctorEvaluationRequest.getWorkQuality())
+                .build();
+        return doctorEvaluationResponse;
     }
 
     public void deleteEvaluation(Long evaluationId) {
