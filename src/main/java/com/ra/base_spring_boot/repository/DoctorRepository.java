@@ -10,4 +10,8 @@ import org.springframework.stereotype.Repository;
 public interface DoctorRepository extends JpaRepository<Doctor,Long> {
 
     Page<Doctor> findDoctorsByDepartment_Id(Pageable pageable, Long departmentId);
+
+    boolean existsByUser_Id(Long id);
+
+    Doctor findDoctorByLicenseNumber(String licenseNumber);
 }

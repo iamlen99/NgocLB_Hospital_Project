@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
+import com.ra.base_spring_boot.dto.req.DoctorCreateRequest;
 import com.ra.base_spring_boot.dto.req.DoctorRequest;
 import com.ra.base_spring_boot.dto.resp.DoctorResponse;
 import com.ra.base_spring_boot.services.DoctorService;
@@ -32,10 +33,10 @@ public class DoctorController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createDoctor(@Valid @RequestBody DoctorRequest doctorRequest, @RequestParam(required = false) Long roleId) {
+    public ResponseEntity<?> createDoctor(@Valid @RequestBody DoctorCreateRequest doctorCreateRequest, @RequestParam(required = false) Long roleId) {
         return ResponseEntity.created(URI.create("/api/admin/staff")).body(
                 ResponseWrapper.builder()
-                        .data(doctorService.create(doctorRequest))
+                        .data(doctorService.create(doctorCreateRequest))
                         .code(201)
                         .status(HttpStatus.CREATED)
                         .build()
@@ -46,7 +47,7 @@ public class DoctorController {
     public ResponseEntity<?> getDoctorById(@PathVariable Long id) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
-                        .data(doctorService.findById(id))
+                        .data(doctorService.findDoctorById(id))
                         .code(200)
                         .status(HttpStatus.OK)
                         .build()
@@ -54,11 +55,11 @@ public class DoctorController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateDoctor(@PathVariable Long id, @Valid @RequestBody DoctorRequest doctorRequest, @RequestParam(required = false) Long roleId) {
-        doctorRequest.setId(id);
+    public ResponseEntity<?> updateDoctor(@PathVariable Long id, @Valid @RequestBody DoctorCreateRequest doctorCreateRequest) {
+        doctorCreateRequest.setId(id);
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
-                        .data(doctorService.update(doctorRequest, id))
+                        .data(doctorService.update(doctorCreateRequest, id))
                         .code(200)
                         .status(HttpStatus.OK)
                         .build()
