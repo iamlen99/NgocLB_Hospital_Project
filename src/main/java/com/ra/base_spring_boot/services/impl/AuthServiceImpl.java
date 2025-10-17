@@ -50,7 +50,7 @@ public class AuthServiceImpl implements AuthService {
                 .status(true)
                 .build();
 
-        User userToSave =  userRepository.save(user);
+        User userToSave = userRepository.save(user);
 
         UserRoleRequest request = new UserRoleRequest();
         request.setUserName(formRegister.getUsername());

@@ -4,9 +4,9 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/base_core?createDatabaseIfNotExist=true
     username: root
-    password: quxTNL43@
-  #  jooq:
-  #    sql-dialect: org.hibernate.dialect.MySQL8Dialect
+    password: 123456789
+#  jooq:
+#    sql-dialect: org.hibernate.dialect.MySQL8Dialect
   jpa:
     database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:

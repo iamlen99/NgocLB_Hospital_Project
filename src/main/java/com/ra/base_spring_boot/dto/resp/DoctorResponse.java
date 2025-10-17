@@ -16,4 +16,5 @@ public class DoctorResponse {
     @JsonIgnore
     private Long departmentId;
     private String departmentName;
+    private String role;
 }

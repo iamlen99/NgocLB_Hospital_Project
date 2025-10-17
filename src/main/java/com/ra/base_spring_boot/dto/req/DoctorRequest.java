@@ -19,9 +19,7 @@ public class DoctorRequest {
     @JsonIgnore
     private Long departmentId;
     private String departmentName;
-    @JsonIgnore
     private String specialization;
-    @JsonIgnore
     private String licenseNumber;
     private String roleName;
 }
