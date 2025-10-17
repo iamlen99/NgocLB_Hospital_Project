@@ -1,9 +1,13 @@
 package com.ra.base_spring_boot.services.impl;
+
+import com.ra.base_spring_boot.dto.req.DoctorCreateRequest;
 import com.ra.base_spring_boot.dto.req.DoctorRequest;
 import com.ra.base_spring_boot.dto.resp.DoctorResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
+import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.*;
+import com.ra.base_spring_boot.model.constants.Permission;
 import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.repository.*;
 import com.ra.base_spring_boot.services.*;
@@ -11,6 +15,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
@@ -27,57 +34,134 @@ public class DoctorServiceImpl implements DoctorService {
         return doctorRepository.findById(id).orElseThrow(() -> new HttpNotFound("Doctor with id " + id + " not found!"));
     }
 
+    public DoctorRequest findDoctorById(Long id) {
+        Doctor doctor = findById(id);
+        UserRole userRole = userRoleRepository.findUserRoleByUser_Id(id);
+        RoleName roleName = null;
+        if (userRole != null && userRole.getRole() != null) {
+            roleName = RoleName.valueOf(String.valueOf(userRole.getRole().getRoleName()));
+        }
+        return DoctorRequest.builder()
+                .id(doctor.getId())
+                .doctorName(doctor.getUser().getUsername())
+                .departmentName(doctor.getDepartment().getName())
+                .roleName(roleName)
+                .specialization(doctor.getSpecialization())
+                .licenseNumber(doctor.getLicenseNumber())
+                .build();
+    }
+
     public Page<DoctorResponse> findAll(int page, int size) {
         return doctorRepository.findAll(PageRequest.of(page, size))
-                .map(
-                        doctor -> new DoctorResponse(
-                                doctor.getId(),
-                                doctor.getUser().getUsername(),
-                                doctor.getDepartment().getId(),
-                                doctor.getDepartment().getName()
-                        )
+                .map(doctor -> {
+                            String roleName = null;
+                            if (doctor.getUser().getUserRoles() != null && !doctor.getUser().getUserRoles().isEmpty()) {
+                                UserRole userRole = doctor.getUser().getUserRoles().iterator().next();
+                                if (userRole != null && userRole.getRole() != null && userRole.getRole().getRoleName() != null) {
+                                    roleName = userRole.getRole().getRoleName().name();
+                                }
+                            }
+                            return new DoctorResponse(
+                                    doctor.getId(),
+                                    doctor.getUser().getUsername(),
+                                    doctor.getDepartment().getId(),
+                                    doctor.getDepartment().getName(),
+                                    roleName
+                            );
+                        }
+
                 );
     }
 
-    public Doctor create(DoctorRequest doctorRequest) {
-        User user = userService.findById(doctorRequest.getUserId());
+    public DoctorRequest create(DoctorCreateRequest doctorCreateRequest) {
+        User user = userService.findById(doctorCreateRequest.getUserId());
+        String licenseNumber = doctorCreateRequest.getLicenseNumber();
+        Doctor doctorExist = doctorRepository.findDoctorByLicenseNumber(licenseNumber);
+        if (doctorExist != null) {
+            throw new HttpBadRequest("licenseNumber has already been set");
+        }
+        if (doctorCreateRequest.getRoleName() == null) {
+            throw new HttpBadRequest("Enter the role name for the doctor or nurse");
+        }
         Doctor doctor = Doctor.builder()
                 .user(user)
-                .department(departmentService.findById(doctorRequest.getDepartmentId()))
-                .licenseNumber(String.valueOf(doctorRequest.getLicenseNumber()))
-                .specialization(String.valueOf(doctorRequest.getSpecialization()))
+                .department(departmentService.findById(doctorCreateRequest.getDepartmentId()))
+                .licenseNumber(licenseNumber)
+                .specialization(String.valueOf(doctorCreateRequest.getSpecialization()))
                 .build();
-        Doctor newDoctor = doctorRepository.save(doctor);
-        if (!doctorRequest.getRoleName().equals((RoleName.ROLE_DOCTOR)) && !doctorRequest.getRoleName().equals((RoleName.ROLE_NURSE))) {
+        RoleName roleName;
+        try {
+            roleName = RoleName.valueOf(doctorCreateRequest.getRoleName());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new HttpBadRequest("Invalid role. Available: ROLE_DOCTOR or ROLE_NURSE");
+        }
+        if (!roleName.equals(RoleName.ROLE_DOCTOR) && !roleName.equals(RoleName.ROLE_NURSE)) {
             throw new HttpBadRequest("Available ROLE_DOCTOR or ROLE_NURSE");
         }
-        Role role = roleRepository.findByRoleName(doctorRequest.getRoleName()).orElseThrow(() -> new HttpNotFound("Role with name " + doctorRequest.getRoleName() + " not found!"));
-        UserRole userRole = new UserRole();
-        userRole.setRole(role);
-        userRole.setUser(newDoctor.getUser());
+        Role role = roleRepository.findByRoleName(RoleName.valueOf(doctorCreateRequest.getRoleName())).orElseThrow(() -> new HttpNotFound("Role with name " + doctorCreateRequest.getRoleName() + " not found!"));
+        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId(), Permission.VIEW_MEDICAL_RECORD);
+        if (userRoleRepository.existsById(userRoleId)) {
+            throw new HttpConflict("User already has this role with this permission");
+        }
+        UserRole userRole = UserRole.builder()
+                .id(userRoleId)
+                .user(user)
+                .role(role)
+                .build();
         userRoleRepository.save(userRole);
-        return newDoctor;
+        Doctor newDoctor = doctorRepository.save(doctor);
+        DoctorRequest newDoctorRequest = new DoctorRequest();
+        newDoctorRequest.setId(newDoctor.getId());
+        newDoctorRequest.setDoctorName(newDoctor.getUser().getUsername());
+        newDoctorRequest.setDepartmentName(newDoctor.getDepartment().getName());
+        newDoctorRequest.setSpecialization(newDoctor.getSpecialization());
+        newDoctorRequest.setLicenseNumber(newDoctor.getLicenseNumber());
+        newDoctorRequest.setDepartmentId(newDoctor.getDepartment().getId());
+        newDoctorRequest.setUserId(newDoctor.getUser().getId());
+        newDoctorRequest.setRoleName(role.getRoleName());
+        return newDoctorRequest;
     }
 
-    public Doctor update(DoctorRequest doctorRequest, Long id) {
+    public DoctorRequest update(DoctorCreateRequest doctorCreateRequest, Long id) {
         Doctor doctorUpdate = findById(id);
-        doctorUpdate.setDepartment(departmentService.findById(doctorRequest.getDepartmentId()));
-        doctorUpdate.setUser(userService.findById(doctorRequest.getId()));
-        doctorUpdate.setSpecialization(doctorRequest.getSpecialization());
-        doctorUpdate.setLicenseNumber(doctorRequest.getLicenseNumber());
+        String licenseNumber = doctorCreateRequest.getLicenseNumber();
 
-        Doctor doctorSaved = doctorRepository.save(doctorUpdate);
-        if (doctorRequest.getRoleName() != null) {
-            Role role = roleRepository.findByRoleName(doctorRequest.getRoleName()).orElseThrow(() -> new HttpNotFound("Role with name " + doctorRequest.getRoleName() + " not found!"));
-            if (!role.getRoleName().equals((RoleName.ROLE_DOCTOR)) && !role.getRoleName().equals((RoleName.ROLE_NURSE))) {
-                throw new HttpBadRequest("Available ROLE_DOCTOR or ROLE_NURSE");
+        if (doctorUpdate.getLicenseNumber().equals(licenseNumber)) {
+            doctorUpdate.setLicenseNumber(doctorCreateRequest.getLicenseNumber());
+        } else {
+            Doctor doctorExist = doctorRepository.findDoctorByLicenseNumber(licenseNumber);
+            if (doctorExist != null) {
+                throw new HttpBadRequest("licenseNumber has already been set");
+
             }
-            UserRole userRole = userRoleService.findByUserAndRole(doctorUpdate.getId(), role.getId());
-            userRole.setRole(role);
-            userRole.setUser(doctorSaved.getUser());
-            userRoleRepository.save(userRole);
         }
-        return doctorSaved;
+
+        if (doctorCreateRequest.getUserId() != null) {
+            throw new HttpBadRequest("Can't change your user ID");
+        }
+        doctorUpdate.setDepartment(departmentService.findById(doctorCreateRequest.getDepartmentId()));
+        doctorUpdate.setSpecialization(doctorCreateRequest.getSpecialization());
+        doctorUpdate.setLicenseNumber(doctorCreateRequest.getLicenseNumber());
+        UserRole userRole = userRoleRepository.findUserRoleByUser_Id(doctorUpdate.getUser().getId());
+        if (userRole == null) {
+            throw new HttpNotFound("UserRole not found");
+        }
+        RoleName roleName = userRoleService.findByUserAndRole(doctorUpdate.getUser().getId(), userRole.getRole().getId()).getRole().getRoleName();
+        if (doctorCreateRequest.getRoleName() != null) {
+            throw new HttpBadRequest("Can't update role");
+        }
+        Doctor doctorSaved = doctorRepository.save(doctorUpdate);
+        DoctorRequest response = new DoctorRequest();
+        response.setId(doctorSaved.getId());
+        response.setDoctorName(doctorSaved.getUser().getUsername());
+        response.setDepartmentId(doctorSaved.getDepartment().getId());
+        response.setDepartmentName(doctorSaved.getDepartment().getName());
+        response.setSpecialization(doctorSaved.getSpecialization());
+        response.setLicenseNumber(doctorSaved.getLicenseNumber());
+        response.setUserId(doctorSaved.getUser().getId());
+        response.setRoleName(roleName);
+
+        return response;
     }
 
     public void delete(Long id) {

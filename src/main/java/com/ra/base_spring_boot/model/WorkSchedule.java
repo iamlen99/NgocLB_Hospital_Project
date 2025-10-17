@@ -21,6 +21,6 @@ public class WorkSchedule extends BaseObject {
     private String shift;
 
     @ManyToOne
-    @JoinColumn(name = "doctor_user_id")
+    @JoinColumn(name = "doctor_id")
     private Doctor doctor;
 }

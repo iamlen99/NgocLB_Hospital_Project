@@ -39,13 +39,17 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public User register(FormRegister formRegister) {
         Role role = roleService.findByRoleName(RoleName.ROLE_PATIENT);
+        User userExist = userRepository.findUserByUsername(formRegister.getUsername());
+        if(userExist != null){
+            throw new HttpBadRequest("User name is exist");
+        }
         User user = User.builder()
                 .username(formRegister.getUsername())
                 .password(passwordEncoder.encode(formRegister.getPassword()))
                 .status(true)
                 .build();
 
-        User userToSave =  userRepository.save(user);
+        User userToSave = userRepository.save(user);
 
         UserRoleRequest request = new UserRoleRequest();
         request.setUserName(formRegister.getUsername());

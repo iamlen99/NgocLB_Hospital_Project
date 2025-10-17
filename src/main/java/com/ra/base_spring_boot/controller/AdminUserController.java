@@ -18,6 +18,17 @@ public class AdminUserController {
     @Autowired
     private UserService userService;
 
+    @GetMapping
+    public ResponseEntity<?> getUserList(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int pageSize) {
+        return ResponseEntity.ok().body(
+                ResponseWrapper.builder()
+                        .status(HttpStatus.OK)
+                        .code(200)
+                        .data(userService.findAll(page, pageSize))
+                        .build()
+        );
+    }
+
     @PostMapping
     public ResponseEntity<?> createUser(@Valid @RequestBody UserRequest userRequest) {
         return ResponseEntity.created(URI.create("/api/admin/users")).body(
@@ -64,7 +75,7 @@ public class AdminUserController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> setUserStatus(@PathVariable Long id,@Valid @RequestBody Boolean status) {
+    public ResponseEntity<?> setUserStatus(@PathVariable Long id,@RequestParam Boolean status) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)

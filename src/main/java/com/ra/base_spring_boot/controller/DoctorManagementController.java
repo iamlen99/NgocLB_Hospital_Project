@@ -40,7 +40,7 @@ public class DoctorManagementController {
         );
     }
 
-    @PostMapping("/department/{departmentId}/doctor/{doctorId}/schedule")
+    @PatchMapping("/department/{departmentId}/doctor/{doctorId}/schedule")
     public ResponseEntity<?> createWeeklySchedule(@PathVariable Long departmentId, @Valid @RequestBody WeeklyScheduleUpdate weeklyScheduleUpdate, @PathVariable Long doctorId) {
         return ResponseEntity.created(URI.create("/api/manager/staff/departments/" + departmentId + "/doctor/" + doctorId + "/schedule")).body(
                 ResponseWrapper.builder()

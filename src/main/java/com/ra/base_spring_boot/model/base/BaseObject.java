@@ -1,6 +1,8 @@
 package com.ra.base_spring_boot.model.base;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.ra.base_spring_boot.model.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -25,8 +27,9 @@ public class BaseObject
     private Long id;
 
     @CreatedBy
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "created_by")
+    @JsonIgnoreProperties({"id","createdDate","updatedDate","status","password","profile","createdBy","updatedBy"})
     private User createdBy;
 
     @CreatedDate
@@ -35,8 +38,9 @@ public class BaseObject
     private LocalDateTime createdDate;
 
     @LastModifiedBy
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "updated_by")
+    @JsonIgnoreProperties({"id","createdDate","updatedDate","status","password","profile","createdBy","updatedBy"})
     private User updatedBy;
 
     @LastModifiedDate

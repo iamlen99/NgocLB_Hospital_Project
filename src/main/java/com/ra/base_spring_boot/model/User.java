@@ -15,8 +15,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Builder
-public class User extends BaseObject
-{
+public class User extends BaseObject {
     @Column(name = "username", nullable = false, unique = true)
     private String username;
 
@@ -30,10 +29,10 @@ public class User extends BaseObject
     @OneToOne(
             mappedBy = "user",
             cascade = CascadeType.ALL,
-            optional = false)
+            optional = true)
     private UserProfile profile;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private Set<UserRole> userRoles = new HashSet<>();
 }

@@ -1,6 +1,8 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.UserRequest;
+import com.ra.base_spring_boot.dto.resp.UserResponse;
+import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.User;
@@ -20,12 +22,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserRoleRepository userRoleRepository;
 
     public User findById(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new HttpNotFound("Can't find User with id: " + id));
@@ -36,8 +40,9 @@ public class UserServiceImpl implements UserService {
     }
 
     public User create(UserRequest userRequest) {
-        if (findByUsername(userRequest.getUsername()) != null) {
-            throw new HttpConflict("Username already exists");
+        User userExist = userRepository.findUserByUsername(userRequest.getUsername());
+        if (userExist != null) {
+            throw new HttpBadRequest("User name is exist");
         }
         User newUser = User.builder()
                 .username(userRequest.getUsername())
@@ -47,12 +52,12 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(newUser);
     }
 
-    public Page<UserRequest> findAll(int page, int size) {
+    public Page<UserResponse> findAll(int page, int size) {
         return userRepository.findAll(PageRequest.of(page, size))
-                .map(u -> new UserRequest(
-                        u.getUsername(),
-                        u.getPassword(),
-                        u.getStatus()
+                .map(user -> new UserResponse(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getStatus()
                 ))
                 ;
     }
@@ -65,7 +70,11 @@ public class UserServiceImpl implements UserService {
     }
 
     public void delete(Long id) {
-        if (userRepository.findById(id).isPresent()) {
+        Optional<UserRole> userRole = userRoleRepository.findByUser_Id(id);
+        if (userRole.isPresent()) {
+            throw new HttpBadRequest("Can't delete the user with id: " + id + "/ the User already has Role");
+        }
+        if (findById(id) != null) {
             userRepository.deleteById(id);
         }
     }
@@ -80,6 +89,9 @@ public class UserServiceImpl implements UserService {
 
     public User updateStatus(Long id, Boolean status) {
         User user = findById(id);
+        if(user.getStatus().equals(status)){
+            throw new HttpBadRequest("This user already has on this status");
+        }
         user.setStatus(status);
         return userRepository.save(user);
     }
