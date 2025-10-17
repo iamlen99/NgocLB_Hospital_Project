@@ -23,5 +23,5 @@ public class DoctorRequest {
     private String specialization;
     @JsonIgnore
     private String licenseNumber;
-    private RoleName roleName;
+    private String roleName;
 }

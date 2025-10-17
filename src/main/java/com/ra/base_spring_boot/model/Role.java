@@ -14,6 +14,6 @@ import lombok.*;
 @Builder
 public class Role extends BaseObject
 {
-    @Enumerated(EnumType.STRING)
-    private RoleName roleName;
+    @Column(nullable = false, unique = true, length = 50)
+    private String roleName;
 }

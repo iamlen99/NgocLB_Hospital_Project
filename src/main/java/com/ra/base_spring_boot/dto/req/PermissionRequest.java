@@ -1,7 +1,6 @@
 package com.ra.base_spring_boot.dto.req;
 
-import com.ra.base_spring_boot.model.constants.Permission;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +12,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class PermissionRequest
 {
-    @NotNull(message = "Permission can not be null")
-    private Permission permission;
+    @NotBlank(message = "Permission can not be blank")
+    private String permission;
 }

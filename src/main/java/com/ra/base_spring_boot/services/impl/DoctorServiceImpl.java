@@ -44,14 +44,23 @@ public class DoctorServiceImpl implements DoctorService {
         Doctor doctor = Doctor.builder()
                 .user(user)
                 .department(departmentService.findById(doctorRequest.getDepartmentId()))
-                .licenseNumber(String.valueOf(doctorRequest.getLicenseNumber()))
-                .specialization(String.valueOf(doctorRequest.getSpecialization()))
+                .licenseNumber(doctorRequest.getLicenseNumber())
+                .specialization(doctorRequest.getSpecialization())
                 .build();
         Doctor newDoctor = doctorRepository.save(doctor);
-        if (!doctorRequest.getRoleName().equals((RoleName.ROLE_DOCTOR)) && !doctorRequest.getRoleName().equals((RoleName.ROLE_NURSE))) {
+        RoleName roleNameEnum;
+        try {
+            roleNameEnum = RoleName.valueOf(doctorRequest.getRoleName());
+        } catch (IllegalArgumentException e) {
+            throw new HttpBadRequest("Invalid role name: " + doctorRequest.getRoleName() );
+        }
+
+        if (!roleNameEnum.equals(RoleName.ROLE_DOCTOR) && !roleNameEnum.equals((RoleName.ROLE_NURSE))) {
             throw new HttpBadRequest("Available ROLE_DOCTOR or ROLE_NURSE");
         }
-        Role role = roleRepository.findByRoleName(doctorRequest.getRoleName()).orElseThrow(() -> new HttpNotFound("Role with name " + doctorRequest.getRoleName() + " not found!"));
+
+        Role role = roleRepository.findByRoleName(roleNameEnum.name())
+                .orElseThrow(() -> new HttpNotFound("Role with name " + doctorRequest.getRoleName() + " not found!"));
         UserRole userRole = new UserRole();
         userRole.setRole(role);
         userRole.setUser(newDoctor.getUser());

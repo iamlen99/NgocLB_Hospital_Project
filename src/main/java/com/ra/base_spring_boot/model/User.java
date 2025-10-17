@@ -29,11 +29,10 @@ public class User extends BaseObject
     @JsonIgnore
     @OneToOne(
             mappedBy = "user",
-            cascade = CascadeType.ALL,
-            optional = false)
+            cascade = CascadeType.ALL)
     private UserProfile profile;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Set<UserRole> userRoles = new HashSet<>();
 }

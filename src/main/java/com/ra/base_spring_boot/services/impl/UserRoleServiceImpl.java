@@ -1,6 +1,8 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.UserRoleRequest;
+import com.ra.base_spring_boot.dto.resp.UserRoleResponse;
+import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpConflict;
 import com.ra.base_spring_boot.exception.HttpNotFound;
 import com.ra.base_spring_boot.model.Role;
@@ -17,7 +19,9 @@ import com.ra.base_spring_boot.services.UserRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 
 @Service
@@ -26,13 +30,22 @@ public class UserRoleServiceImpl implements UserRoleService {
     private final UserService userService;
     private final RoleService roleService;
     private final UserRoleRepository userRoleRepository;
+    private final UserRepository userRepository;
 
 
     @Override
-    public UserRole assignRoleWithPermission(UserRoleRequest request) {
+    public UserRoleResponse assignRoleWithPermission(UserRoleRequest request)
+    {
         User user = userService.findByUsername(request.getUserName());
-        Role role = roleService.findByRoleName(request.getRoleName());
-        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId(), request.getPermission());
+        Role role = roleService.findByRoleName(RoleName.valueOf(request.getRoleName()));
+        Permission permissionEnum;
+        try {
+            permissionEnum = Permission.valueOf(request.getPermission());
+        } catch (IllegalArgumentException e) {
+            throw new HttpBadRequest("Invalid permission: " + request.getPermission());
+        }
+
+        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId(), permissionEnum.name());
 
         if (userRoleRepository.existsById(userRoleId)) {
             throw new HttpConflict("User already has this role with this permission");
@@ -42,22 +55,53 @@ public class UserRoleServiceImpl implements UserRoleService {
                 .id(userRoleId)
                 .user(user)
                 .role(role)
-                .permission(request.getPermission())
+                .permission(permissionEnum.name())
                 .build();
-        return userRoleRepository.save(userRole);
+        userRoleRepository.save(userRole);
+
+        return UserRoleResponse.builder()
+                .id(userRoleId)
+                .username(user.getUsername())
+                .roleName(role.getRoleName())
+                .permission(permissionEnum.name())
+                .build();
     }
 
     @Override
-    public List<Permission> showPermission(Long userId, RoleName roleName) {
+    public List<String> showPermission(Long userId, String roleName)
+    {
+        if(!userRepository.existsById(userId)) {
+            throw new HttpNotFound("User not found");
+        }
+        if (!userRoleRepository.existsByUserIdAndRoleRoleName(userId, roleName)) {
+            throw new HttpBadRequest("User doesn't have role: " + roleName);
+        }
         return userRoleRepository.getPermissions(userId, roleName);
     }
 
     @Override
-    public void revokePermission(Long userId, RoleName roleName, Permission permission) {
+    public void revokePermission(Long userId, String roleName, String permission)
+    {
+        if(!userRepository.existsById(userId)) {
+            throw new HttpNotFound("User not found");
+        }
+        if (!userRoleRepository.existsByUserIdAndRoleRoleName(userId, roleName)) {
+            throw new HttpBadRequest("User doesn't have this role: " + roleName);
+        }
+
+        List<String> permissions = Optional.ofNullable(
+                userRoleRepository.getPermissions(userId, roleName)
+        ).orElse(Collections.emptyList());
+
+        if(!permissions.contains(permission)){
+            throw new HttpBadRequest("User doesn't have this permission");
+        }
         userRoleRepository.removePermission(userId, roleName, permission);
     }
 
-    public UserRole findByUserAndRole(Long userId, Long roleId) {
-        return userRoleRepository.findByUser_IdAndRole_Id(userId,roleId).orElseThrow(()-> new HttpNotFound("User role not found"));
+    public UserRole findByUserAndRole(Long userId, Long roleId)
+    {
+        return userRoleRepository.findByUser_IdAndRole_Id(userId,roleId)
+                .orElseThrow(()-> new HttpNotFound("User role not found"));
     }
 }

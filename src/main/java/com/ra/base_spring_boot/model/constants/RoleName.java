@@ -6,5 +6,6 @@ public enum RoleName
     ROLE_MANAGER,
     ROLE_DOCTOR,
     ROLE_NURSE,
-    ROLE_PATIENT
+    ROLE_PATIENT,
+    ROLE_NAME
 }

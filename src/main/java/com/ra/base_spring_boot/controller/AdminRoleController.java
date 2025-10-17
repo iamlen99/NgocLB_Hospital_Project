@@ -2,6 +2,8 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.RoleRequest;
+import com.ra.base_spring_boot.dto.resp.RoleCreated;
+import com.ra.base_spring_boot.model.Role;
 import com.ra.base_spring_boot.services.RoleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +21,12 @@ public class AdminRoleController {
 
     @PostMapping
     public ResponseEntity<?> handleCreateRole(@Valid @RequestBody RoleRequest roleRequest) {
-        roleService.addRole(roleRequest.getRoleName());
-        return ResponseEntity.created(URI.create("api/admin/roles")).body(
+        RoleCreated role = roleService.addRole(roleRequest.getRoleName());
+        return ResponseEntity.created(URI.create("/api/admin/roles/" + role.getRoleId())).body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
                         .code(201)
-                        .data("Created new role successfully")
+                        .data(role)
                         .build()
         );
     }

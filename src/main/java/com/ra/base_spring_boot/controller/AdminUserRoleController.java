@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.PermissionRequest;
 import com.ra.base_spring_boot.dto.req.UserRoleRequest;
-import com.ra.base_spring_boot.model.UserRole;
+import com.ra.base_spring_boot.dto.resp.UserRoleResponse;
 import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.services.UserRoleService;
 import jakarta.validation.Valid;
@@ -23,9 +23,9 @@ public class AdminUserRoleController {
     @PostMapping
     public ResponseEntity<?> handleAssignRoleWithPermission(
             @Valid @RequestBody UserRoleRequest request) {
-        UserRole userRole = userRoleService.assignRoleWithPermission(request);
-        return ResponseEntity.created(URI.create("api/admin/permissions/user/" + userRole.getUser().getId() +
-                "/role/" + userRole.getRole().getRoleName())).body(
+        UserRoleResponse userRole = userRoleService.assignRoleWithPermission(request);
+        return ResponseEntity.created(URI.create("api/admin/permissions/user/" + userRole.getId() +
+                "/role/" + userRole.getRoleName())).body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
                         .code(201)
@@ -35,9 +35,9 @@ public class AdminUserRoleController {
     }
 
     @GetMapping("/user/{userId}/role/{roleName}")
-    public ResponseEntity<?> handleGetAllRoles(
+    public ResponseEntity<?> handleGetAllPermissions(
             @PathVariable Long userId,
-            @PathVariable RoleName roleName
+            @PathVariable String roleName
     ) {
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
@@ -52,7 +52,8 @@ public class AdminUserRoleController {
     public ResponseEntity<?> handleRevokePermission(
             @Valid @RequestBody PermissionRequest permissionRequest,
             @PathVariable Long userId,
-            @PathVariable RoleName roleName) {
+            @PathVariable String roleName)
+    {
         userRoleService.revokePermission(userId, roleName, permissionRequest.getPermission());
         return ResponseEntity.ok().body(
                 ResponseWrapper.builder()
