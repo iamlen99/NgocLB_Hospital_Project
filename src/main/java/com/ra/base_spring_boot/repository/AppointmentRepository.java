@@ -11,21 +11,21 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
-    @Query("""
-                SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
-                    a.id,
-                    up.fullName,
-                    a.patient.fullName,
-                    a.appointmentDate,
-                    a.note
-                )
-                FROM Appointment a
-                JOIN a.doctor d
-                    JOIN d.user u
-                    JOIN UserProfile up ON up.user = u
-                WHERE a.doctor.department.id = :departmentId
-            """)
-    Page<AppointmentResponse> findAllAppointments(@Param("departmentId") Long departmentId, Pageable pageable);
+//    @Query("""
+//                SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
+//                    a.id,
+//                    up.fullName,
+//                    a.patient.fullName,
+//                    a.appointmentDate,
+//                    a.note
+//                )
+//                FROM Appointment a
+//                JOIN a.doctor d
+//                    JOIN d.user u
+//                    JOIN UserProfile up ON up.user = u
+//                WHERE a.doctor.department.id = :departmentId
+//            """)
+//    Page<AppointmentResponse> findAllAppointments(@Param("departmentId") Long departmentId, Pageable pageable);
 
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.AppointmentResponse(
@@ -63,4 +63,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     Long countByAppointmentDateBetween(LocalDateTime start, LocalDateTime end);
 
     Page<Appointment> findAppointmentsByPatient_Id(Pageable pageable, Long id);
+
+    Appointment findByIdAndDoctor_Id(Long id, Long doctorId);
 }

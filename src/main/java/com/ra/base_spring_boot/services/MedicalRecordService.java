@@ -1,8 +1,10 @@
 package com.ra.base_spring_boot.services;
 
 import com.ra.base_spring_boot.dto.req.*;
+import com.ra.base_spring_boot.dto.resp.MedicalRecordDetail;
 import com.ra.base_spring_boot.dto.resp.MedicalRecordResponse;
 import com.ra.base_spring_boot.dto.resp.RecordResponse;
+import com.ra.base_spring_boot.dto.resp.VisitEncounterResponse;
 import com.ra.base_spring_boot.model.MedicalRecord;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
@@ -18,11 +20,11 @@ public interface MedicalRecordService {
     Page<RecordResponse> findAllByCurrentDoctor(int page, int size);
     Page<RecordResponse> findAllByCurrentPatient(int page, int size);
 
-    MedicalRecord findByIdAndDepartmentId(Long id, Long departmentId);
-    MedicalRecord findByIdAndCurrentDoctorId(Long id);
+    MedicalRecordDetail findByIdAndDepartmentId(Long id, Long departmentId);
+    MedicalRecordDetail findByIdAndCurrentDoctorId(Long id);
 
     MedicalRecord addMedicalRecord(MedicalRecordRequest request);
-    VisitEncounter addVisitEncounter(Long medicalRecordId, VisitEncounterRequest request);
+    VisitEncounterResponse addVisitEncounter(Long medicalRecordId, VisitEncounterRequest request);
 
     void changeStatus(Long medicalRecordId, MedicalRecordStatus status);
     void referralPatient(Long medicalRecordId, ReferralRequest request);

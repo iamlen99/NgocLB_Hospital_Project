@@ -1,7 +1,6 @@
 package com.ra.base_spring_boot.model.base;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.ra.base_spring_boot.model.User;
 import jakarta.persistence.*;
@@ -20,6 +19,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @EntityListeners(AuditingEntityListener.class)
+@JsonIgnoreProperties({"id","createdDate","updatedDate","status","password","profile","createdBy","updatedBy"})
 public class BaseObject
 {
     @Id
@@ -29,7 +29,6 @@ public class BaseObject
     @CreatedBy
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "created_by")
-    @JsonIgnoreProperties({"id","createdDate","updatedDate","status","password","profile","createdBy","updatedBy"})
     private User createdBy;
 
     @CreatedDate
@@ -40,7 +39,6 @@ public class BaseObject
     @LastModifiedBy
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "updated_by")
-    @JsonIgnoreProperties({"id","createdDate","updatedDate","status","password","profile","createdBy","updatedBy"})
     private User updatedBy;
 
     @LastModifiedDate

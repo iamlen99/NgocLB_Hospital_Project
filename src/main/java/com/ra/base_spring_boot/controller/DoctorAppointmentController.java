@@ -44,7 +44,7 @@ public class DoctorAppointmentController {
     @PatchMapping("/{appointmentId}/status")
     public ResponseEntity<?> handleAssignAppointment(
             @PathVariable Long appointmentId,
-            @RequestParam AppointmentStatus status)
+            @RequestParam String status)
     {
         appointmentService.changeAppointmentStatus(appointmentId, status);
         return ResponseEntity.ok().body(

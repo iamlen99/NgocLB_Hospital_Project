@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.LabRequestDTO;
+import com.ra.base_spring_boot.dto.resp.LabRequestResp;
 import com.ra.base_spring_boot.model.LabRequest;
 import com.ra.base_spring_boot.services.LabRequestService;
 import jakarta.validation.Valid;
@@ -21,7 +22,7 @@ public class DoctorLabRequestController {
     @PostMapping
     public ResponseEntity<?> LabRequest(@Valid @RequestBody LabRequestDTO request)
     {
-        LabRequest labRequest = labRequestService.addLabRequest(request);
+        LabRequestResp labRequest = labRequestService.addLabRequest(request);
         return ResponseEntity.created(URI.create("/api/doctor/lab-requests/" + labRequest.getId()))
                 .body(ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)

@@ -45,7 +45,7 @@ public class DoctorServiceImpl implements DoctorService {
                 .id(doctor.getId())
                 .doctorName(doctor.getUser().getUsername())
                 .departmentName(doctor.getDepartment().getName())
-                .roleName(roleName)
+                .roleName(roleName.name())
                 .specialization(doctor.getSpecialization())
                 .licenseNumber(doctor.getLicenseNumber())
                 .build();
@@ -58,7 +58,7 @@ public class DoctorServiceImpl implements DoctorService {
                             if (doctor.getUser().getUserRoles() != null && !doctor.getUser().getUserRoles().isEmpty()) {
                                 UserRole userRole = doctor.getUser().getUserRoles().iterator().next();
                                 if (userRole != null && userRole.getRole() != null && userRole.getRole().getRoleName() != null) {
-                                    roleName = userRole.getRole().getRoleName().name();
+                                    roleName = userRole.getRole().getRoleName();
                                 }
                             }
                             return new DoctorResponse(
@@ -98,8 +98,8 @@ public class DoctorServiceImpl implements DoctorService {
         if (!roleName.equals(RoleName.ROLE_DOCTOR) && !roleName.equals(RoleName.ROLE_NURSE)) {
             throw new HttpBadRequest("Available ROLE_DOCTOR or ROLE_NURSE");
         }
-        Role role = roleRepository.findByRoleName(RoleName.valueOf(doctorCreateRequest.getRoleName())).orElseThrow(() -> new HttpNotFound("Role with name " + doctorCreateRequest.getRoleName() + " not found!"));
-        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId(), Permission.VIEW_MEDICAL_RECORD);
+        Role role = roleRepository.findByRoleName(doctorCreateRequest.getRoleName()).orElseThrow(() -> new HttpNotFound("Role with name " + doctorCreateRequest.getRoleName() + " not found!"));
+        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId(), Permission.VIEW_MEDICAL_RECORD.name());
         if (userRoleRepository.existsById(userRoleId)) {
             throw new HttpConflict("User already has this role with this permission");
         }
@@ -146,7 +146,7 @@ public class DoctorServiceImpl implements DoctorService {
         if (userRole == null) {
             throw new HttpNotFound("UserRole not found");
         }
-        RoleName roleName = userRoleService.findByUserAndRole(doctorUpdate.getUser().getId(), userRole.getRole().getId()).getRole().getRoleName();
+        RoleName roleName = RoleName.valueOf(userRoleService.findByUserAndRole(doctorUpdate.getUser().getId(), userRole.getRole().getId()).getRole().getRoleName());
         if (doctorCreateRequest.getRoleName() != null) {
             throw new HttpBadRequest("Can't update role");
         }
@@ -159,7 +159,7 @@ public class DoctorServiceImpl implements DoctorService {
         response.setSpecialization(doctorSaved.getSpecialization());
         response.setLicenseNumber(doctorSaved.getLicenseNumber());
         response.setUserId(doctorSaved.getUser().getId());
-        response.setRoleName(roleName);
+        response.setRoleName(roleName.name());
 
         return response;
     }

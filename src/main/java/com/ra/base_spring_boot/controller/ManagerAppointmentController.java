@@ -2,7 +2,7 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.AppointmentRequest;
-import com.ra.base_spring_boot.model.Appointment;
+import com.ra.base_spring_boot.dto.resp.AppointmentDetailResponse;
 import com.ra.base_spring_boot.services.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class ManagerAppointmentController {
             @Valid @RequestBody AppointmentRequest appointmentRequest,
             @PathVariable Long departmentId)
     {
-        Appointment appointment = appointmentService.addAppointment(departmentId, appointmentRequest);
+        AppointmentDetailResponse appointment = appointmentService.addAppointment(departmentId, appointmentRequest);
         return ResponseEntity.created(URI.create("/api/manager/appointments/" + appointment.getId()))
                 .body(ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
@@ -56,7 +56,7 @@ public class ManagerAppointmentController {
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data(appointmentService.findById(appointmentId))
+                        .data(appointmentService.findAppointmentById(appointmentId))
                         .build()
         );
     }
@@ -77,7 +77,7 @@ public class ManagerAppointmentController {
         );
     }
 
-    @DeleteMapping("/appointments/{appointmentId}")
+    @DeleteMapping("/{appointmentId}")
     public ResponseEntity<?> handleDeleteAppointment(@PathVariable Long appointmentId)
     {
         appointmentService.deleteAppointment(appointmentId);

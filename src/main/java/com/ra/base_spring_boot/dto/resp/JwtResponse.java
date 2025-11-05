@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.dto.resp;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.ra.base_spring_boot.model.User;
 import lombok.AllArgsConstructor;
@@ -17,8 +18,10 @@ import java.util.Set;
 public class JwtResponse
 {
     private String accessToken;
+    @JsonIgnore
     private final String type = "Bearer";
     @JsonIgnoreProperties({"roles","password"})
+    @JsonIgnore
     private User user;
     private Set<String> userRoles;
 }

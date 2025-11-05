@@ -35,9 +35,9 @@ public class RoleServiceImpl implements RoleService {
                 .map(role -> new RoleResponse(
                         role.getId(),
                         role.getRoleName(),
-                        role.getCreatedBy().getUsername(),
+                        role.getCreatedBy() != null ? role.getCreatedBy().getUsername() : null,
                         role.getCreatedDate(),
-                        role.getUpdatedBy().getUsername(),
+                        role.getUpdatedBy() != null ? role.getUpdatedBy().getUsername() : null,
                         role.getUpdatedDate()))
                 .collect(Collectors.toList());
     }

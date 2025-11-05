@@ -9,13 +9,15 @@ import java.time.LocalDate;
 @Setter
 @Builder
 public class PatientResponse {
+    private Long id;
+
     private String patientCode;
 
     private String fullName;
 
     private LocalDate dateOfBirth;
 
-    private Boolean gender;
+    private String gender;
 
     private String address;
 

@@ -4,9 +4,11 @@ import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.ConsultRequest;
 import com.ra.base_spring_boot.dto.req.ReferralRequest;
 import com.ra.base_spring_boot.dto.req.VisitEncounterRequest;
+import com.ra.base_spring_boot.dto.resp.VisitEncounterResponse;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
 import com.ra.base_spring_boot.services.MedicalRecordService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,9 +49,9 @@ public class DoctorMedicalRecordController {
 
     @PatchMapping("/{medicalRecordId}/encounters")
     public ResponseEntity<?> handleAddVisitEncounter(
-            @RequestBody VisitEncounterRequest request,
+            @Valid @RequestBody VisitEncounterRequest request,
             @PathVariable Long medicalRecordId) {
-        VisitEncounter encounter = medicalRecordService.addVisitEncounter(medicalRecordId, request);
+        VisitEncounterResponse encounter = medicalRecordService.addVisitEncounter(medicalRecordId, request);
         return ResponseEntity.created(URI.create("/api/doctor/encounters/" + encounter.getId())).body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
@@ -75,7 +77,7 @@ public class DoctorMedicalRecordController {
 
     @PostMapping("/{medicalRecordId}/referral")
     public ResponseEntity<?> handleReferralPatient(
-            @RequestParam ReferralRequest request,
+            @RequestBody ReferralRequest request,
             @PathVariable Long medicalRecordId) {
         medicalRecordService.referralPatient(medicalRecordId, request);
         return ResponseEntity.ok().body(
@@ -89,7 +91,7 @@ public class DoctorMedicalRecordController {
 
     @PostMapping("/{medicalRecordId}/consult")
     public ResponseEntity<?> handleConsultDoctor(
-            @RequestParam ConsultRequest request,
+            @RequestBody ConsultRequest request,
             @PathVariable Long medicalRecordId) {
         medicalRecordService.consultDoctor(medicalRecordId, request);
         return ResponseEntity.ok().body(

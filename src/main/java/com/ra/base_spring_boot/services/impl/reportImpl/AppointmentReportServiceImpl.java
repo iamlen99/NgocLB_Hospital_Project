@@ -54,7 +54,7 @@ public class AppointmentReportServiceImpl implements AppointmentReportService {
     public Map<String, Long> getAppointmentsByStatus(List<Appointment> appointments) {
         return appointments.stream()
                 .collect(Collectors.groupingBy(
-                        appt -> appt.getStatus().name(),
+                        apt -> apt.getStatus().name(),
                         Collectors.counting()
                 ));
     }

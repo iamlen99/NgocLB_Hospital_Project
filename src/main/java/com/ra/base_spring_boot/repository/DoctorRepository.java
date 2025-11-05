@@ -6,6 +6,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface DoctorRepository extends JpaRepository<Doctor,Long> {
 
@@ -14,4 +16,6 @@ public interface DoctorRepository extends JpaRepository<Doctor,Long> {
     boolean existsByUser_Id(Long id);
 
     Doctor findDoctorByLicenseNumber(String licenseNumber);
+
+    Optional<Doctor> findByUserId(Long userId);
 }

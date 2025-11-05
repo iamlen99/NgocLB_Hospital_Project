@@ -39,7 +39,7 @@ public class DoctorManagementServiceImpl implements DoctorManagementService {
                             if (doctor.getUser().getUserRoles() != null && !doctor.getUser().getUserRoles().isEmpty()) {
                                 UserRole userRole = doctor.getUser().getUserRoles().iterator().next();
                                 if (userRole != null && userRole.getRole() != null && userRole.getRole().getRoleName() != null) {
-                                    roleName = userRole.getRole().getRoleName().name();
+                                    roleName = userRole.getRole().getRoleName();
                                 }
                             }
                             return new DoctorResponse(

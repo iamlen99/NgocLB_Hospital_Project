@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @Builder
 public class MedicalRecordResponse {
+
     private String doctorName;
     private String patientName;
     private String medicalRecordStatus;

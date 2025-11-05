@@ -18,8 +18,8 @@ public class InventoryLogRequest
     @NotNull(message = "Drug ID cannot be null")
     private Long drugId;
 
-    @NotNull(message = "Transition type cannot be null")
-    private TransitionType transitionType;
+    @NotBlank(message = "Transition type cannot be blank")
+    private String transitionType;
 
     @Min(value = 0, message = "Quantity must be greater than or equal to 0")
     private int quantity;

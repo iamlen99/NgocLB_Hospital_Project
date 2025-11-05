@@ -14,6 +14,8 @@ import java.time.LocalDate;
 @Builder
 public class PatientProfileRequest
 {
+    private Long userId;
+
     @NotBlank(message = "Full name cannot be blank")
     private String fullName;
 

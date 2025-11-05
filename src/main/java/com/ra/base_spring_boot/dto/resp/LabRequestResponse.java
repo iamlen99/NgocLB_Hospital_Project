@@ -1,8 +1,5 @@
 package com.ra.base_spring_boot.dto.resp;
 
-import com.ra.base_spring_boot.model.Doctor;
-import com.ra.base_spring_boot.model.LabTest;
-import com.ra.base_spring_boot.model.VisitEncounter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

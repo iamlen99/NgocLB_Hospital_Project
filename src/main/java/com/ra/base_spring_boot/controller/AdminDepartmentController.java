@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DepartmentRequest;
+import com.ra.base_spring_boot.dto.resp.DepartmentDetailResponse;
 import com.ra.base_spring_boot.model.Department;
 import com.ra.base_spring_boot.services.DepartmentService;
 import jakarta.validation.Valid;
@@ -21,8 +22,8 @@ public class AdminDepartmentController {
     @PostMapping
     public ResponseEntity<?> handleCreateDepartment(@Valid @RequestBody DepartmentRequest departmentRequest)
     {
-        Department department = departmentService.addDepartment(departmentRequest);
-        return ResponseEntity.created(URI.create("api/admin/departments/" + department.getId())).body(
+        DepartmentDetailResponse department = departmentService.addDepartment(departmentRequest);
+        return ResponseEntity.created(URI.create("api/admin/departments/" + department.getDepartmentId())).body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
                         .code(201)
@@ -52,7 +53,7 @@ public class AdminDepartmentController {
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data(departmentService.findById(id))
+                        .data(departmentService.findDepartmentById(id))
                         .build()
         );
     }

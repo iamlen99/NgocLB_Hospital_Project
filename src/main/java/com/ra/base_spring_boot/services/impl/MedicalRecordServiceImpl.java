@@ -1,18 +1,24 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.*;
+import com.ra.base_spring_boot.dto.resp.MedicalRecordDetail;
 import com.ra.base_spring_boot.dto.resp.MedicalRecordResponse;
 import com.ra.base_spring_boot.dto.resp.RecordResponse;
+import com.ra.base_spring_boot.dto.resp.VisitEncounterResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbidden;
 import com.ra.base_spring_boot.exception.HttpNotFound;
+import com.ra.base_spring_boot.mapper.MedicalRecordMapper;
+import com.ra.base_spring_boot.mapper.VisitEncounterMapper;
 import com.ra.base_spring_boot.model.Doctor;
 import com.ra.base_spring_boot.model.MedicalRecord;
 
 import com.ra.base_spring_boot.model.User;
 import com.ra.base_spring_boot.model.VisitEncounter;
 import com.ra.base_spring_boot.model.constants.MedicalRecordStatus;
+import com.ra.base_spring_boot.repository.DoctorRepository;
 import com.ra.base_spring_boot.repository.MedicalRecordRepository;
+import com.ra.base_spring_boot.repository.VisitEncounterRepository;
 import com.ra.base_spring_boot.services.DoctorService;
 import com.ra.base_spring_boot.services.MedicalRecordService;
 import com.ra.base_spring_boot.services.UserService;
@@ -33,6 +39,10 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     private final UserService userService;
     private final UserRoleValidator userRoleValidator;
     private final DoctorService doctorService;
+    private final MedicalRecordMapper medicalRecordMapper;
+    private final DoctorRepository doctorRepository;
+    private final VisitEncounterRepository visitEncounterRepository;
+    private final VisitEncounterMapper visitEncounterMapper;
 
 
     public Page<MedicalRecordResponse> listMedicalRecords(int page, int pageSize)
@@ -110,7 +120,9 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size);
         User user = userService.getAuthenticatedUser().getUser();
         if (userRoleValidator.isDoctor(user)) {
-            return medicalRecordRepository.findAllMedicalRecordsByDoctorId(user.getId(), pageable);
+            Doctor doctor = doctorRepository.findByUserId(user.getId())
+                    .orElseThrow(() -> new HttpNotFound("Doctor Not Found"));
+            return medicalRecordRepository.findAllMedicalRecordsByDoctorId(doctor.getId(), pageable);
         }
         throw new HttpForbidden("You are not allowed to perform this operation");
     }
@@ -125,19 +137,24 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         throw new HttpForbidden("You are not allowed to perform this operation");
     }
 
-    public MedicalRecord findByIdAndDepartmentId(Long id, Long departmentId)
+    public MedicalRecordDetail findByIdAndDepartmentId(Long id, Long departmentId)
     {
-        return medicalRecordRepository.findByIdAndDepartmentId(id, departmentId)
+        MedicalRecord medicalRecord =  medicalRecordRepository.findByIdAndDepartmentId(id, departmentId)
                 .orElseThrow(() -> new HttpNotFound("MedicalRecord not found!"));
+        return medicalRecordMapper.toDetailResponse(medicalRecord);
     }
 
     @Override
-    public MedicalRecord findByIdAndCurrentDoctorId(Long id)
+    public MedicalRecordDetail findByIdAndCurrentDoctorId(Long id)
     {
         User user = userService.getAuthenticatedUser().getUser();
         if (userRoleValidator.isDoctor(user)) {
-            medicalRecordRepository.findByIdAndCurrentDoctorId(id, user.getId())
+            Doctor doctor = doctorRepository.findByUserId(user.getId())
+                    .orElseThrow(() -> new HttpNotFound("Doctor not found!"));
+
+            MedicalRecord medicalRecord = medicalRecordRepository.findByIdAndCurrentDoctorId(id, doctor.getId())
                     .orElseThrow(() -> new HttpNotFound("MedicalRecord not found!"));
+            return medicalRecordMapper.toDetailResponse(medicalRecord);
         }
         throw new HttpForbidden("You are not allowed to perform this operation");
     }
@@ -149,17 +166,17 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     }
 
     @Override
-    public VisitEncounter addVisitEncounter(Long mediaRecordId, VisitEncounterRequest request)
+    public VisitEncounterResponse addVisitEncounter(Long mediaRecordId, VisitEncounterRequest request)
     {
-        MedicalRecord record = findById(mediaRecordId);
-        return VisitEncounter.builder()
-                .medicalRecord(record)
-                .visitDate(LocalDateTime.now())
-                .symptoms(request.getSymptoms())
-                .diagnosis(request.getDiagnosis())
-                .treatmentPlan(request.getTreatmentPlan())
-                .followUpDate(request.getFollowUpDate())
-                .build();
+        User user = userService.getAuthenticatedUser().getUser();
+        Doctor doctor = doctorRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new HttpNotFound("Doctor not found!"));
+        MedicalRecord medicalRecord = medicalRecordRepository.findByIdAndCurrentDoctorId(mediaRecordId, doctor.getId())
+                .orElseThrow(() -> new HttpNotFound("MedicalRecord not found!"));
+
+        VisitEncounter visitEncounter = visitEncounterMapper.toEntity(request, medicalRecord);
+        visitEncounterRepository.save(visitEncounter);
+        return visitEncounterMapper.toResponse(visitEncounter);
     }
 
     @Override

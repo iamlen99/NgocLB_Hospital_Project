@@ -39,9 +39,17 @@ public class LabResultServiceImpl implements LabResultService {
     }
 
     @Override
-    public Page<LabResult> getAllLabResults(int page, int size) {
+    public Page<LabResultResponse> getAllLabResults(int page, int size) {
         Pageable pageable = PageRequest.of(page > 0 ? page - 1 : 0, size, Sort.by(Sort.Direction.DESC, "verifiedDate"));
-        return labResultRepository.findAll(pageable);
+        return labResultRepository.findAll(pageable).map(
+                labResult ->  new LabResultResponse(
+                        labResult.getId(),
+                        labResult.getLabRequest().getId(),
+                        labResult.getResultValue(),
+                        labResult.getResultFile(),
+                        labResult.getNote()
+                )
+        );
     }
 
     @Override

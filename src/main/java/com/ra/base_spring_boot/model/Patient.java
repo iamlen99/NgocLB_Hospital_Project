@@ -37,7 +37,7 @@ public class Patient extends BaseObject {
 
     private String address;
 
-    @Column(length = 11)
+    @Column(length = 11, unique = true)
     private String phone;
 
     @Column(name = "insurance_number", length = 12, unique = true)

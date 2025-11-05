@@ -9,3 +9,5 @@ VALUES ('2', '1');
 -- 3. (Tuỳ chọn) Kiểm tra lại dữ liệu
 SELECT * FROM users WHERE username = 'admin1';
 SELECT * FROM user_role WHERE user_id = '2';
+
+

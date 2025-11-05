@@ -10,7 +10,7 @@ import java.util.List;
 public interface LabResultService {
     LabResult findById(Long id);
 
-    Page<LabResult> getAllLabResults(int page, int size);
+    Page<LabResultResponse> getAllLabResults(int page, int size);
 
     List<LabResultResponse> getLabResultsByCurrentPatient();
 

@@ -2,7 +2,7 @@ package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.ResponseWrapper;
 import com.ra.base_spring_boot.dto.req.DrugRequest;
-import com.ra.base_spring_boot.model.Drug;
+import com.ra.base_spring_boot.dto.resp.DrugDetailResponse;
 import com.ra.base_spring_boot.services.DrugService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class AdminDrugController
     @PostMapping
     public ResponseEntity<?> handleCreateDrug(@Valid @RequestBody DrugRequest drugRequest)
     {
-        Drug drug = drugService.addDrug(drugRequest);
+        DrugDetailResponse drug = drugService.addDrug(drugRequest);
         return ResponseEntity.created(URI.create("/api/admin/drugs/" + drug.getId())).body(
                 ResponseWrapper.builder()
                         .status(HttpStatus.CREATED)
@@ -39,7 +39,7 @@ public class AdminDrugController
                 ResponseWrapper.builder()
                         .status(HttpStatus.OK)
                         .code(200)
-                        .data(drugService.findById(id))
+                        .data(drugService.findDetailById(id))
                         .build()
         );
     }

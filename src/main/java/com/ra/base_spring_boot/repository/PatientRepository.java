@@ -24,10 +24,11 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
     @Query(
             value = """
         SELECT DISTINCT new com.ra.base_spring_boot.dto.resp.PatientResponse(
+            p.id,
             p.patientCode,
             p.fullName,
             p.dateOfBirth,
-            p.gender,
+            CASE WHEN p.gender = TRUE THEN 'Male' ELSE 'Female' END,
             p.address,
             p.phone
         )
@@ -50,6 +51,28 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
             Pageable pageable
     );
 
+    @Query(value = """
+    SELECT p
+    FROM Appointment a
+    JOIN a.patient p
+    WHERE a.doctor.department.id = :departmentId
+    AND a.status = :status
+    """,
+            countQuery = """
+    SELECT COUNT(p)
+    FROM Appointment a
+    JOIN a.patient p
+    WHERE a.doctor.department.id = :departmentId
+    AND a.status = :status
+    """
+    )
+    Page<Patient> findPatientsByDepartmentId(
+            @Param("departmentId") Long departmentId,
+            @Param("status") com.ra.base_spring_boot.model.constants.AppointmentStatus status,
+            Pageable pageable
+    );
+
+
     @Query("""
                 SELECT DISTINCT p
                 FROM Patient p
@@ -62,10 +85,11 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
 
     @Query("""
                 SELECT new com.ra.base_spring_boot.dto.resp.PatientResponse(
+                    p.id,
                     p.patientCode,
                     p.fullName,
                     p.dateOfBirth,
-                    p.gender,
+                    CASE WHEN p.gender = TRUE THEN 'Male' ELSE 'Female' END,
                     p.address,
                     p.phone
                 )
@@ -88,7 +112,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
 
 
     @Query("""
-                SELECT new com.ra.base_spring_boot.dto.resp.PatientProfile (
+                SELECT
                 p.patientCode,
                 p.fullName,
                 p.dateOfBirth,
@@ -97,13 +121,13 @@ public interface PatientRepository extends JpaRepository<Patient, Long>
                 p.phone,
                 up.avatarUrl,
                 p.insuranceNumber,
-                p.emergencyContact)
+                p.emergencyContact
                 FROM Patient p
-                LEFT JOIN p.user u
-                LEFT JOIN u.profile up
+                JOIN p.user u
+                JOIN u.profile up
                 where p.id = :patientId
             """)
-    Optional<PatientProfile> findPatientById(@Param("patientId") Long patientId);
+    Optional<Patient> findPatientById(@Param("patientId") Long patientId);
 
     boolean existsByInsuranceNumber(String insuranceNumber);
 
